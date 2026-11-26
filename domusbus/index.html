@@ -150,12 +150,23 @@ section.alt { background: var(--bg2); }
 .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); flex: none; }
 
 /* DIN rail with module fronts (widths in DIN units of 17.5 mm) */
-.panel { position: relative; padding: 26px 18px 18px; background: #0d151c; border: 1px solid var(--line); }
-.panel::before {
-  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 26px; transform: translateY(-50%);
+.panel { position: relative; padding: 26px 18px 18px; background: #0d151c; border: 1px solid var(--line); display: grid; gap: 22px; }
+.rail::before {
+  content: ''; position: absolute; left: -18px; right: -18px; top: 50%; height: 26px; transform: translateY(-50%);
   background: linear-gradient(#9aa6af, #c9d1d7 30%, #8b969f 70%, #b5bec5);
   box-shadow: 0 1px 0 rgba(0,0,0,.5) inset;
 }
+.mod { flex: 0 0 calc(var(--n) * (100% + 3px) / 12 - 3px); }
+.mod.gw { background: #d9dee2; }
+.mod.psu { background: #cfd5da; }
+.rj45 { width: 30px; height: 24px; background: #0c1115; border-radius: 2px; position: relative; margin-top: 2px; box-shadow: 0 0 0 2px #9aa4ab inset; }
+.rj45::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 5px; background: #2a343b; }
+.gwrow { display: flex; align-items: flex-end; gap: 8px; }
+.gwleds { display: grid; grid-template-columns: auto auto; gap: 3px 6px; font-family: var(--mono); font-size: 0.45rem; color: #6f7f8b; align-items: center; }
+.led.amber.on { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+.led.traffic { animation: moving .18s steps(1) infinite; }
+.led.lan { animation: sys 2.6s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .led.traffic, .led.lan { animation: none; } }
 .panel-label { position: absolute; top: 6px; left: 12px; font-family: var(--mono); font-size: 0.55rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
 .rail { position: relative; display: flex; gap: 3px; align-items: stretch; }
 .mod {
@@ -164,7 +175,6 @@ section.alt { background: var(--bg2); }
   box-shadow: 0 6px 16px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.25) inset;
   display: flex; flex-direction: column; gap: 8px;
 }
-.mod.u3 { flex: 3; } .mod.u6 { flex: 6; }
 .mod-ref { font-family: var(--head); font-weight: 700; font-size: clamp(0.62rem, 1.15vw, 0.86rem); letter-spacing: .5px; line-height: 1; }
 .mod-ref small { display: block; font-family: var(--mono); font-weight: 400; font-size: 0.5rem; letter-spacing: 1px; color: #5d6b76; margin-top: 3px; }
 .window { background: #11181e; border-radius: 2px; padding: 8px 6px; display: grid; gap: 6px; }
@@ -180,7 +190,7 @@ section.alt { background: var(--bg2); }
 .prog { margin-left: auto; width: 9px; height: 9px; border-radius: 50%; background: #2c3a44; box-shadow: 0 0 0 1px #46555f inset; }
 .terminals { display: flex; gap: 3px; }
 .terminals span { flex: 1; height: 9px; background: #2f9c58; border-radius: 1px; }
-.bus { position: relative; margin-top: 14px; display: grid; gap: 4px; }
+.bus { position: relative; display: grid; gap: 4px; }
 .bus i { display: block; height: 2px; }
 .bus i:nth-child(1) { background: var(--accent); }
 .bus i:nth-child(2) { background: var(--accent2); }
@@ -193,6 +203,47 @@ section.alt { background: var(--bg2); }
 .led.move { animation: moving .5s steps(1) infinite; }
 .led.press { animation: press 6s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .led.sys, .led.move, .led.press { animation: none; } }
+
+/* ---------- buying ---------- */
+.order { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.price { font-family: var(--head); font-weight: 900; font-size: 1.9rem; color: var(--accent); line-height: 1; }
+.price small { display: block; font-family: var(--mono); font-weight: 400; font-size: 0.55rem; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+.btn-order { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; padding: 11px 20px; background: var(--accent); color: var(--bg); border: 0; cursor: pointer; }
+.btn-order:hover { background: var(--accent2); }
+.kit { margin-top: 2px; background: linear-gradient(120deg, #0c1e2a, var(--bg3)); border: 1px solid var(--line); padding: 26px 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; }
+.kit h3 { font-family: var(--head); font-size: 1.7rem; font-weight: 700; text-transform: uppercase; color: var(--bright); line-height: 1.05; }
+.kit p { color: var(--muted); font-weight: 300; font-size: 0.92rem; margin-top: 6px; }
+.kit .was { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); text-decoration: line-through; }
+.buy-note { margin-top: 14px; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 1px; color: var(--muted); }
+.gwfront { width: min(260px, 70%); }
+.gwfront .mod { width: 100%; }
+.card.wide { grid-column: 1 / -1; flex-direction: row; }
+.card.wide .pic { flex: 0 0 46%; height: auto; min-height: 220px; }
+@media (max-width: 720px) { .card.wide { flex-direction: column; } .card.wide .pic { height: 220px; } }
+
+/* order dialog */
+dialog.om { border: 1px solid var(--line); background: var(--bg2); color: var(--text); padding: 0; width: min(520px, calc(100vw - 32px)); }
+dialog.om::backdrop { background: rgba(0,0,0,.6); }
+.om form { padding: 24px; display: grid; gap: 12px; }
+.om h3 { font-family: var(--head); font-size: 1.5rem; font-weight: 700; text-transform: uppercase; color: var(--bright); }
+.om label { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; display: grid; gap: 5px; }
+.om input, .om textarea, .om select { font: inherit; font-size: 0.95rem; color: var(--text); background: var(--bg3); border: 1px solid var(--line); padding: 9px 10px; width: 100%; }
+.om .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.om .total { font-family: var(--mono); color: var(--accent); }
+.om .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.om .msg { font-size: 0.88rem; }
+.om .msg.ok { color: var(--led-green); }
+.om .msg.err { color: var(--led-red); }
+.btn-plain { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; padding: 11px 20px; background: transparent; color: var(--muted); border: 1px solid var(--line); cursor: pointer; }
+
+/* ---------- api ---------- */
+.code { margin-top: 2px; background: var(--bg); border: 1px solid var(--line); padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 0.78rem; line-height: 1.6; color: var(--text); white-space: pre; }
+.code .c { color: var(--muted); }
+.code .s { color: var(--led-green); }
+.code .k { color: var(--accent); }
+.apilist { list-style: none; display: grid; gap: 2px; margin-top: 20px; }
+.apilist li { background: var(--bg3); padding: 12px 16px; font-size: 0.9rem; color: var(--muted); }
+.apilist li code { font-family: var(--mono); color: var(--accent); font-size: 0.8rem; }
 
 /* ---------- principles ---------- */
 .cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 48px; background: var(--line); border: 1px solid var(--line); }
@@ -291,11 +342,12 @@ footer a { color: var(--muted); }
   .link i { width: 2px; height: 26px; }
   .link.bus485 i { background: linear-gradient(var(--accent) 50%, var(--accent2) 50%); }
   .common { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kit { grid-template-columns: minmax(0, 1fr); }
   .nav-links { display: none; }
 }
 @media (max-width: 720px) {
   section { padding-block: 64px; }
-  .cols3, .mods, .modes { grid-template-columns: minmax(0, 1fr); }
+  .cols3, .mods, .modes, .om .two { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-top: 124px; }
   .nav-home .crumb { display: none; }
 }
@@ -322,6 +374,7 @@ footer a { color: var(--muted); }
     <li><a href="#modulos"><span data-lang="pt">Módulos</span><span data-lang="en">Modules</span></a></li>
     <li><a href="#estores"><span data-lang="pt">Estores</span><span data-lang="en">Shutters</span></a></li>
     <li><a href="#gateway">Gateway</a></li>
+    <li><a href="#api">API</a></li>
     <li><a href="#aberto"><span data-lang="pt">Código aberto</span><span data-lang="en">Open source</span></a></li>
   </ul>
 </nav>
@@ -347,10 +400,25 @@ footer a { color: var(--muted); }
       </div>
     </div>
 
-    <div class="panel" role="img" aria-label="DomusBus modules on a DIN rail: DB-IN8, DB-OUT8-L and DB-SHUT4 with their status LEDs">
+    <div class="panel" role="img" aria-label="DomusBus on two DIN rails: 12 V power supply, DB-GW gateway and DB-IN8 on the top rail; DB-OUT8-L and DB-SHUT4 on the bottom rail, all with their status LEDs">
       <span class="panel-label">TH35 · 17.5 mm / <span data-lang="pt">módulo</span><span data-lang="en">module</span></span>
       <div class="rail">
-        <div class="mod u3">
+        <div class="mod psu" style="--n:2">
+          <div class="mod-ref">PSU<small>12 V DC</small></div>
+          <div class="window"><div class="statusrow"><i class="led on"></i>DC OK</div></div>
+          <div class="terminals"><span></span><span></span></div>
+        </div>
+        <div class="mod gw" style="--n:4">
+          <div class="mod-ref">DB-GW<small>GATEWAY</small></div>
+          <div class="window">
+            <div class="gwrow">
+              <div class="gwleds"><i class="led on"></i>PWR<i class="led on lan"></i>LAN<i class="led amber on traffic"></i>BUS<i class="led red on sys"></i>SYS</div>
+              <div class="rj45" title="Ethernet"></div>
+            </div>
+          </div>
+          <div class="terminals"><span></span><span></span></div>
+        </div>
+        <div class="mod u3" style="--n:3">
           <div class="mod-ref">DB-IN8<small>8 IN</small></div>
           <div class="window">
             <div class="leds"><i class="led press"></i><i class="led"></i><i class="led"></i><i class="led on"></i><i class="led"></i><i class="led"></i><i class="led"></i><i class="led"></i></div>
@@ -358,7 +426,9 @@ footer a { color: var(--muted); }
           </div>
           <div class="terminals"><span></span><span></span><span></span></div>
         </div>
-        <div class="mod u6">
+      </div>
+      <div class="rail">
+        <div class="mod u6" style="--n:6">
           <div class="mod-ref">DB-OUT8-L<small>8 × 16 A</small></div>
           <div class="window">
             <div class="leds"><i class="led on"></i><i class="led"></i><i class="led on"></i><i class="led"></i><i class="led"></i><i class="led"></i><i class="led on"></i><i class="led"></i></div>
@@ -367,7 +437,7 @@ footer a { color: var(--muted); }
           </div>
           <div class="terminals"><span></span><span></span><span></span><span></span><span></span><span></span></div>
         </div>
-        <div class="mod u6">
+        <div class="mod u6" style="--n:6">
           <div class="mod-ref">DB-SHUT4<small>4 × 230 V~</small></div>
           <div class="window">
             <div class="leds"><i class="led on"></i><i class="led"></i><i class="led on move"></i><i class="led"></i><i class="led"></i><i class="led on"></i><i class="led"></i><i class="led on"></i></div>
@@ -462,6 +532,40 @@ footer a { color: var(--muted); }
     <h2 class="section-title"><span data-lang="pt">A gama</span><span data-lang="en">The range</span></h2>
     <div class="mods">
       <article class="card">
+        <div class="pic">
+          <div class="gwfront" aria-hidden="true">
+            <div class="mod gw" style="--n:12">
+              <div class="mod-ref">DB-GW<small>GATEWAY · BeagleBone</small></div>
+              <div class="window">
+                <div class="gwrow">
+                  <div class="gwleds"><i class="led on"></i>PWR<i class="led on lan"></i>LAN<i class="led amber on traffic"></i>BUS<i class="led red on sys"></i>SYS</div>
+                  <span style="flex:1"></span>
+                  <div class="rj45" title="Ethernet"></div>
+                </div>
+              </div>
+              <div class="terminals"><span></span><span></span><span></span><span></span></div>
+            </div>
+          </div>
+          <span class="badge"><span data-lang="pt">em desenvolvimento</span><span data-lang="en">in development</span></span>
+        </div>
+        <div class="body">
+          <div class="ref">DB-GW · module_type 0xF0</div>
+          <h3>Gateway</h3>
+          <p data-lang="pt">O coração da instalação: comanda o bus, guarda as regras locais, serve a página web de configuração e a API aberta para sistemas de domótica e apps. Um gateway por instalação.</p>
+          <p data-lang="en">The heart of the installation: masters the bus, stores the local rules, serves the configuration web page and the open API for home automation systems and apps. One gateway per installation.</p>
+          <div class="specs">
+            <div><small><span data-lang="pt">Base</span><span data-lang="en">Base</span></small><span>BeagleBone</span></div>
+            <div><small><span data-lang="pt">Rede</span><span data-lang="en">Network</span></small><span>Ethernet</span></div>
+            <div><small>API</small><span>REST · WebSocket</span></div>
+            <div><small><span data-lang="pt">Módulos</span><span data-lang="en">Modules</span></small><span><span data-lang="pt">até</span><span data-lang="en">up to</span> 251</span></div>
+          </div>
+          <div class="order">
+            <div class="price">179 €<small><span data-lang="pt">preço previsto · IVA incluído</span><span data-lang="en">expected price · VAT included</span></small></div>
+            <button class="btn-order" data-ref="DB-GW" data-price="179" data-name-pt="Gateway" data-name-en="Gateway"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
+          </div>
+        </div>
+      </article>
+      <article class="card">
         <div class="pic"><img src="img/db-out8-l.png" alt="DB-OUT8-L board, 3D render" loading="lazy" /><span class="badge">r1.0</span></div>
         <div class="body">
           <div class="ref">DB-OUT8-L · module_type 0x01</div>
@@ -473,6 +577,10 @@ footer a { color: var(--muted); }
             <div><small><span data-lang="pt">Relé</span><span data-lang="en">Relay</span></small><span>Omron G5RL-K1</span></div>
             <div><small><span data-lang="pt">Caixa</span><span data-lang="en">Enclosure</span></small><span>6 DIN</span></div>
             <div><small><span data-lang="pt">Painel</span><span data-lang="en">Panel</span></small><span>DB-TOP6</span></div>
+          </div>
+          <div class="order">
+            <div class="price">139 €<small><span data-lang="pt">preço previsto · IVA incluído</span><span data-lang="en">expected price · VAT included</span></small></div>
+            <button class="btn-order" data-ref="DB-OUT8-L" data-price="139" data-name-pt="8 saídas a relé" data-name-en="8 relay outputs"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
           </div>
         </div>
       </article>
@@ -489,6 +597,10 @@ footer a { color: var(--muted); }
             <div><small><span data-lang="pt">Caixa</span><span data-lang="en">Enclosure</span></small><span>3 DIN</span></div>
             <div><small><span data-lang="pt">Painel</span><span data-lang="en">Panel</span></small><span>DB-TOP3</span></div>
           </div>
+          <div class="order">
+            <div class="price">75 €<small><span data-lang="pt">preço previsto · IVA incluído</span><span data-lang="en">expected price · VAT included</span></small></div>
+            <button class="btn-order" data-ref="DB-IN8" data-price="75" data-name-pt="8 entradas" data-name-en="8 inputs"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
+          </div>
         </div>
       </article>
       <article class="card">
@@ -504,9 +616,13 @@ footer a { color: var(--muted); }
             <div><small><span data-lang="pt">Caixa</span><span data-lang="en">Enclosure</span></small><span>6 DIN</span></div>
             <div><small><span data-lang="pt">Painel</span><span data-lang="en">Panel</span></small><span>DB-TOP6</span></div>
           </div>
+          <div class="order">
+            <div class="price">109 €<small><span data-lang="pt">preço previsto · IVA incluído</span><span data-lang="en">expected price · VAT included</span></small></div>
+            <button class="btn-order" data-ref="DB-SHUT4" data-price="109" data-name-pt="4 estores" data-name-en="4 shutters"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
+          </div>
         </div>
       </article>
-      <article class="card">
+      <article class="card wide">
         <div class="pic"><img src="img/db-top6.png" alt="DB-TOP6 front panel, 3D render" loading="lazy" /><span class="badge">r1.0</span></div>
         <div class="body">
           <div class="ref">DB-TOP6 · DB-TOP3</div>
@@ -519,9 +635,24 @@ footer a { color: var(--muted); }
             <div><small><span data-lang="pt">Ligação</span><span data-lang="en">Link</span></small><span>I2C · Micro-MaTch</span></div>
             <div><small><span data-lang="pt">Largura</span><span data-lang="en">Width</span></small><span>6 / 3 DIN</span></div>
           </div>
+          <div class="buy-note" style="margin-top:4px"><span data-lang="pt">Incluído com cada módulo.</span><span data-lang="en">Included with every module.</span></div>
         </div>
       </article>
     </div>
+    <div class="kit">
+      <div>
+        <div class="ref"><span data-lang="pt">Kit de arranque</span><span data-lang="en">Starter kit</span></div>
+        <h3><span data-lang="pt">Gateway + entradas + saídas + estores</span><span data-lang="en">Gateway + inputs + outputs + shutters</span></h3>
+        <p data-lang="pt">DB-GW, DB-IN8, DB-OUT8-L e DB-SHUT4 com os painéis frontais: 8 botões, 8 circuitos e 4 estores prontos a configurar no browser.</p>
+        <p data-lang="en">DB-GW, DB-IN8, DB-OUT8-L and DB-SHUT4 with their front panels: 8 buttons, 8 circuits and 4 shutters ready to set up in the browser.</p>
+      </div>
+      <div class="order" style="border:0;margin:0;padding:0">
+        <div class="price"><span class="was">502 €</span> 459 €<small><span data-lang="pt">preço previsto · IVA incluído</span><span data-lang="en">expected price · VAT included</span></small></div>
+        <button class="btn-order" data-ref="DB-KIT" data-price="459" data-name-pt="Kit de arranque DomusBus" data-name-en="DomusBus starter kit"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
+      </div>
+    </div>
+    <p class="buy-note" data-lang="pt">Pré-reserva sem pagamento: confirmamos por email o preço final e o prazo da primeira série antes de qualquer pagamento. Fonte de alimentação 12 V DC para calha DIN não incluída.</p>
+    <p class="buy-note" data-lang="en">Pre-reservation without payment: we confirm the final price and delivery date of the first batch by email before any payment. 12 V DC DIN-rail power supply not included.</p>
     <div class="common">
       <div><small><span data-lang="pt">Todos os módulos</span><span data-lang="en">Every module</span></small><span>STM32G030 · FreeRTOS</span></div>
       <div><small><span data-lang="pt">Alimentação</span><span data-lang="en">Supply</span></small><span>12 V DC</span></div>
@@ -639,10 +770,48 @@ footer a { color: var(--muted); }
   </div>
 </section>
 
-<!-- OPEN SOURCE -->
-<section id="aberto">
+<!-- API -->
+<section id="api">
   <div class="wrap">
-    <div class="section-tag"><span data-lang="pt">// 06 — Código aberto</span><span data-lang="en">// 06 — Open source</span></div>
+    <div class="section-tag"><span data-lang="pt">// 06 — API aberta</span><span data-lang="en">// 06 — Open API</span></div>
+    <h2 class="section-title"><span data-lang="pt">Ligue a qualquer sistema</span><span data-lang="en">Connect it to any system</span></h2>
+    <div class="split">
+      <div>
+        <p class="lead" data-lang="pt" style="margin-top:0">O gateway publica uma API local, documentada e sem licenças: <strong>REST</strong> para comandos e configuração, <strong>WebSocket</strong> para estado e eventos em tempo real. Qualquer sistema de domótica, script ou app pode integrar o DomusBus. A integração para o Home Assistant é o primeiro exemplo.</p>
+        <p class="lead" data-lang="en" style="margin-top:0">The gateway publishes a local, documented, licence-free API: <strong>REST</strong> for commands and configuration, <strong>WebSocket</strong> for live state and events. Any home automation system, script or app can integrate DomusBus. The Home Assistant integration is the first example.</p>
+        <ul class="apilist">
+          <li><code>GET /api/modules</code> — <span data-lang="pt">módulos, estado e configuração</span><span data-lang="en">modules, state and configuration</span></li>
+          <li><code>POST /api/modules/{address}/command</code> — <span data-lang="pt">ligar saídas, mover estores, configurar</span><span data-lang="en">switch outputs, move shutters, configure</span></li>
+          <li><code>/api/ws</code> — <span data-lang="pt">eventos: botões, mudanças de estado, regras</span><span data-lang="en">events: buttons, state changes, rules</span></li>
+          <li><code>/api/rules</code> · <code>/api/backup</code> — <span data-lang="pt">regras locais e cópias de segurança</span><span data-lang="en">local rules and backups</span></li>
+        </ul>
+        <div class="cta">
+          <a class="btn primary" href="api.html"><span data-lang="pt">Documentação da API</span><span data-lang="en">API documentation</span></a>
+          <a class="btn ghost" href="api.html#protocolo"><span data-lang="pt">Protocolo RS485</span><span data-lang="en">RS485 protocol</span></a>
+        </div>
+      </div>
+      <div>
+        <div class="code"><span class="c"># <span data-lang="pt">fechar o estore 1 do módulo 0x02</span><span data-lang="en">close shutter 1 of module 0x02</span></span>
+curl -X POST http://gateway:8124/api/modules/2/command \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"command": "close", "args": {"index": 0}}'</div>
+        <div class="code"><span class="c"># <span data-lang="pt">WebSocket: um botão foi pressionado</span><span data-lang="en">WebSocket: a button was pressed</span></span>
+{<span class="k">"type"</span>: <span class="s">"input_event"</span>, <span class="k">"address"</span>: 1,
+ <span class="k">"input"</span>: 3, <span class="k">"event"</span>: <span class="s">"on"</span>}
+
+<span class="c"># <span data-lang="pt">estado de um módulo de estores</span><span data-lang="en">state of a shutter module</span></span>
+{<span class="k">"type"</span>: <span class="s">"module_state"</span>, <span class="k">"address"</span>: 2,
+ <span class="k">"state"</span>: {<span class="k">"shutters"</span>: [{<span class="k">"position"</span>: 40,
+   <span class="k">"motion"</span>: <span class="s">"closing"</span>}, ...]}}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OPEN SOURCE -->
+<section id="aberto" class="alt">
+  <div class="wrap">
+    <div class="section-tag"><span data-lang="pt">// 07 — Código aberto</span><span data-lang="en">// 07 — Open source</span></div>
     <h2 class="section-title"><span data-lang="pt">Tudo publicado, tudo seu</span><span data-lang="en">All published, all yours</span></h2>
     <p class="lead" data-lang="pt">Cada parte do sistema tem o seu projeto. Os repositórios vão ser publicados com a primeira série.</p>
     <p class="lead" data-lang="en">Each part of the system has its own project. The repositories will be published with the first batch.</p>
@@ -665,7 +834,7 @@ footer a { color: var(--muted); }
 </section>
 
 <!-- CONTACT -->
-<section class="alt">
+<section>
   <div class="wrap contact">
     <div>
       <h2 class="section-title" style="font-size:clamp(1.8rem,3.6vw,2.8rem)"><span data-lang="pt">Interessado no DomusBus?</span><span data-lang="en">Interested in DomusBus?</span></h2>
@@ -683,6 +852,31 @@ footer a { color: var(--muted); }
     <p><a href="/">microsystems.pt</a></p>
   </div>
 </footer>
+
+<dialog class="om" id="om" aria-labelledby="om-title">
+  <form id="om-form" method="dialog">
+    <h3 id="om-title"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span> <span id="om-ref"></span></h3>
+    <div class="two">
+      <label><span data-lang="pt">Quantidade</span><span data-lang="en">Quantity</span><input id="om-qty" type="number" min="1" max="100" value="1" required></label>
+      <label><span data-lang="pt">Total previsto</span><span data-lang="en">Expected total</span><input id="om-total" readonly class="total"></label>
+    </div>
+    <div class="two">
+      <label><span data-lang="pt">Nome</span><span data-lang="en">Name</span><input id="om-name" autocomplete="name" required></label>
+      <label>Email<input id="om-email" type="email" autocomplete="email" required></label>
+    </div>
+    <div class="two">
+      <label><span data-lang="pt">Telemóvel</span><span data-lang="en">Phone</span><input id="om-phone" type="tel" autocomplete="tel"></label>
+      <label><span data-lang="pt">País</span><span data-lang="en">Country</span><input id="om-country" autocomplete="country-name" value="Portugal"></label>
+    </div>
+    <label><span data-lang="pt">Notas (instalação, prazos, outros módulos)</span><span data-lang="en">Notes (installation, timing, other modules)</span><textarea id="om-notes" rows="3"></textarea></label>
+    <p class="buy-note" style="margin:0"><span data-lang="pt">Pré-reserva sem pagamento. Respondemos por email com o preço final e o prazo da primeira série.</span><span data-lang="en">Pre-reservation without payment. We reply by email with the final price and the first batch's delivery date.</span></p>
+    <p class="msg" id="om-msg" role="status"></p>
+    <div class="actions">
+      <button type="button" class="btn-plain" id="om-cancel"><span data-lang="pt">Fechar</span><span data-lang="en">Close</span></button>
+      <button type="submit" class="btn-order" id="om-send"><span data-lang="pt">Enviar pré-reserva</span><span data-lang="en">Send pre-reservation</span></button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 (function () {
@@ -706,6 +900,64 @@ footer a { color: var(--muted); }
   var saved = null;
   try { saved = localStorage.getItem('lang'); } catch (e) {}
   setLang(saved || 'pt');
+})();
+
+// ---- pre-reservation (same Formspree form as the main site) ----
+(function () {
+  var FORMSPREE = 'https://formspree.io/f/meedezek';
+  var dlg = document.getElementById('om'), cur = null;
+  var lang = function () { return document.body.className === 'lang-en' ? 'en' : 'pt'; };
+  var eur = function (v) { return v.toLocaleString('pt-PT') + ' €'; };
+  function total() {
+    var q = Math.max(1, parseInt(document.getElementById('om-qty').value, 10) || 1);
+    document.getElementById('om-total').value = eur(q * cur.price);
+    return q;
+  }
+  document.querySelectorAll('.btn-order[data-ref]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      cur = { ref: b.dataset.ref, price: Number(b.dataset.price), pt: b.dataset.namePt, en: b.dataset.nameEn };
+      document.getElementById('om-ref').textContent = cur.ref;
+      document.getElementById('om-qty').value = 1;
+      document.getElementById('om-msg').textContent = '';
+      document.getElementById('om-msg').className = 'msg';
+      document.getElementById('om-send').disabled = false;
+      total();
+      dlg.showModal();
+    });
+  });
+  document.getElementById('om-qty').addEventListener('input', total);
+  document.getElementById('om-cancel').addEventListener('click', function () { dlg.close(); });
+  document.getElementById('om-form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var en = lang() === 'en', msg = document.getElementById('om-msg'), send = document.getElementById('om-send');
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    if (!v('om-name') || !v('om-email')) return;
+    var q = total();
+    var fd = new FormData();
+    fd.append('_subject', 'Pré-reserva DomusBus ' + cur.ref + ' — ' + v('om-name'));
+    fd.append('produto', cur.ref);
+    fd.append('produto_nome', en ? cur.en : cur.pt);
+    fd.append('quantidade', q);
+    fd.append('total_estimado', eur(q * cur.price));
+    fd.append('tipo', 'pré-reserva DomusBus (sem pagamento)');
+    fd.append('nome', v('om-name'));
+    fd.append('email', v('om-email'));
+    fd.append('telemovel', v('om-phone') || '—');
+    fd.append('pais', v('om-country') || '—');
+    fd.append('notas', v('om-notes') || '—');
+    send.disabled = true;
+    try {
+      var r = await fetch(FORMSPREE, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } });
+      if (!r.ok) throw new Error(r.status);
+      msg.className = 'msg ok';
+      msg.textContent = en ? 'Pre-reservation sent. We will reply by email.' : 'Pré-reserva enviada. Respondemos por email.';
+    } catch (e) {
+      send.disabled = false;
+      msg.className = 'msg err';
+      msg.textContent = en ? 'Could not send. Please try again, or use the contact form on microsystems.pt.'
+                           : 'Não foi possível enviar. Tente de novo, ou use o formulário de contacto em microsystems.pt.';
+    }
+  });
 })();
 </script>
 </body>

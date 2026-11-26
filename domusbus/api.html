@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>DomusBus API</title>
+<meta name="description" content="DomusBus gateway API (REST and WebSocket) and RS485 protocol: open documentation for integrating DomusBus with any home automation system." />
+<link rel="icon" href="img/microsystems.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+/* Documentation layout: sticky contents column + reading column, microsystems.pt tokens. */
+:root {
+  --bg: #060a0d; --bg2: #0b1117; --bg3: #101820; --accent: #1aa8c4; --accent2: #ff7a00;
+  --text: #c8d8e8; --bright: #ddeaf6; --muted: #7d93a5; --line: rgba(26,168,196,0.15);
+  --mono: 'Share Tech Mono', ui-monospace, Menlo, Consolas, monospace;
+  --head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Barlow', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.65; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent2); outline-offset: 3px; }
+header { border-bottom: 1px solid var(--line); background: rgba(6,10,13,0.94); position: sticky; top: 0; z-index: 10;
+  padding-block: 12px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+header a.home { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+header img { height: 34px; width: auto; }
+header .crumb { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+header .crumb b { color: var(--accent); font-weight: 400; }
+header nav { display: flex; gap: 18px; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; }
+header nav a { color: var(--muted); text-decoration: none; }
+header nav a:hover { color: var(--accent); }
+.layout { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px;
+  padding-block: 40px 80px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+aside { position: sticky; top: 84px; align-self: start; font-size: 0.86rem; max-height: calc(100vh - 100px); overflow-y: auto; }
+aside h4 { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); margin: 18px 0 8px; font-weight: 400; }
+aside ul { list-style: none; display: grid; gap: 4px; }
+aside a { color: var(--muted); text-decoration: none; }
+aside a:hover { color: var(--bright); }
+main { min-width: 0; }
+.intro { border: 1px solid var(--line); background: var(--bg3); padding: 22px 24px; margin-bottom: 40px; }
+.intro h1 { font-family: var(--head); font-weight: 900; text-transform: uppercase; font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1; color: var(--bright); }
+.intro p { color: var(--muted); margin-top: 10px; max-width: 70ch; }
+.part { font-family: var(--mono); font-size: 0.63rem; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; margin: 56px 0 6px; display: flex; gap: 10px; align-items: center; }
+.part::before { content: ''; width: 24px; height: 1px; background: var(--accent); }
+main h2 { font-family: var(--head); font-weight: 700; text-transform: uppercase; font-size: 1.9rem; color: var(--bright); margin: 40px 0 12px; line-height: 1.1; scroll-margin-top: 90px; text-wrap: balance; }
+main h3 { font-family: var(--head); font-weight: 700; text-transform: uppercase; font-size: 1.35rem; color: var(--bright); margin: 28px 0 10px; scroll-margin-top: 90px; }
+main h4 { font-family: var(--head); font-weight: 600; font-size: 1.1rem; color: var(--bright); margin: 20px 0 8px; }
+main p, main li { max-width: 78ch; }
+main p { margin: 10px 0; }
+main ul, main ol { margin: 10px 0 10px 22px; display: grid; gap: 4px; }
+main code { font-family: var(--mono); font-size: 0.85em; color: var(--accent); background: var(--bg3); padding: 1px 5px; }
+main pre { background: var(--bg2); border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; margin: 14px 0; }
+main pre code { background: none; padding: 0; color: var(--text); font-size: 0.8rem; line-height: 1.55; }
+.tbl { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); font-weight: 400; background: var(--bg3); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+footer { border-top: 1px solid var(--line); background: var(--bg2); padding-block: 22px calc(22px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+  font-family: var(--mono); font-size: 0.62rem; color: var(--muted); letter-spacing: 1px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  aside { position: static; max-height: none; border: 1px solid var(--line); background: var(--bg2); padding: 6px 16px 14px; }
+  header nav { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="./"><img src="img/microsystems.png" alt="Microsystems" /><span class="crumb">/ DomusBus / <b>API</b></span></a>
+  <nav><a href="#api">Gateway API</a><a href="#protocolo">RS485 protocol</a><a href="./">DomusBus</a></nav>
+</header>
+<div class="layout">
+  <aside>
+    <h4>Gateway API</h4><ul><li><a href="#api-authentication">Authentication</a></li><li><a href="#api-module-object">Module object</a></li><li><a href="#api-commands">Commands</a></li><li><a href="#api-rest">REST</a></li><li><a href="#api-websocket-api-ws">WebSocket /api/ws</a></li><li><a href="#api-local-rules">Local rules</a></li><li><a href="#api-commissioning-a-new-module">Commissioning a new module</a></li><li><a href="#api-backup-and-restore">Backup and restore</a></li></ul>
+    <h4>RS485 protocol</h4><ul><li><a href="#p-1-physical-layer">1. Physical layer</a></li><li><a href="#p-2-frame-format">2. Frame format</a></li><li><a href="#p-3-addressing">3. Addressing</a></li><li><a href="#p-4-command-set">4. Command set</a></li><li><a href="#p-5-commissioning-address-assignment">5. Commissioning (address assignment)</a></li><li><a href="#p-6-liveness-supervision">6. Liveness / supervision</a></li></ul>
+  </aside>
+  <main>
+    <div class="intro">
+      <h1>DomusBus API</h1>
+      <p>Everything needed to connect DomusBus to any home automation system, script or app. The <a href="#api">gateway API</a> (REST + WebSocket on the local network) is the recommended integration point. The <a href="#protocolo">RS485 protocol</a> is for building compatible modules or another gateway.</p>
+      <p>Both documents are published under the GNU GPLv3; implementing them in your own system is free. Documentação técnica em inglês, comum a todo o projeto.</p>
+    </div>
+    <div class="part" id="api">Gateway API (v1)</div>
+    <p>The gateway exposes a local HTTP + WebSocket API (default port <strong>8124</strong>). The API is open to any client (home automation systems, scripts, apps). The Home Assistant integration (repository DomusBus-HomeAssistant) is one such client and uses the WebSocket; the REST routes are convenient for scripts and tests.</p>
+<h3 id="api-authentication">Authentication</h3>
+<p>If <code>token</code> is set in <code>[api]</code> of <code>gateway.conf</code>, every request must carry <code>Authorization: Bearer &lt;token&gt;</code> (or <code>?token=&lt;token&gt;</code> in the URL).</p>
+<h3 id="api-module-object">Module object</h3>
+<pre><code>{
+  &quot;address&quot;: 3,
+  &quot;uid&quot;: &quot;44425349...&quot;,
+  &quot;module_type&quot;: 32,
+  &quot;reference&quot;: &quot;DB-IN8&quot;,
+  &quot;kind&quot;: &quot;input&quot;,
+  &quot;name&quot;: &quot;Living room inputs&quot;,
+  &quot;firmware&quot;: &quot;0.1.0&quot;,
+  &quot;channels&quot;: 8,
+  &quot;online&quot;: true,
+  &quot;last_seen&quot;: 1764030000.1,
+  &quot;state&quot;: { ... },
+  &quot;config&quot;: { ... },
+  &quot;commands&quot;: [&quot;get_counters&quot;, &quot;set_input_config&quot;, &quot;set_sensor_power&quot;]
+}</code></pre>
+<p><code>kind</code> is <code>output</code>, <code>input</code>, <code>shutter</code> or <code>generic</code> (a module type this gateway version does not know: it is listed and pinged, without state).</p>
+<div class="tbl"><table><thead><tr><th>Reference</th><th><code>state</code></th><th><code>config</code></th></tr></thead><tbody><tr><td>DB-OUT8-L / DB-OUT8-M</td><td><code>relays</code> (8 × bool), <code>fault_flags</code></td><td><code>relays</code>: <code>{inverted, restore: off/on/last}</code></td></tr><tr><td>DB-IN8</td><td><code>inputs</code> (8 × bool), <code>fault_flags</code>, <code>sensor_power</code>, <code>sensor_overload</code></td><td><code>inputs</code>: <code>{inverted, debounce_ms, event_on, event_off, disabled, long_press_s}</code></td></tr><tr><td>DB-SHUT4</td><td><code>shutters</code> (4 × <code>{position: 0–100 or null (unknown), motion: stopped/opening/closing, learning}</code>), <code>fault_flags</code>, <code>learn_failed</code></td><td><code>shutters</code>: <code>{travel_up_s, travel_down_s, swap_direction, disabled}</code></td></tr></tbody></table></div>
+<h3 id="api-commands">Commands</h3>
+<div class="tbl"><table><thead><tr><th>Module</th><th>Command</th><th>Arguments</th></tr></thead><tbody><tr><td>outputs</td><td><code>set_relay</code></td><td><code>index</code> (0–7), <code>state</code> (true / false / <code>&quot;toggle&quot;</code>)</td></tr><tr><td>outputs</td><td><code>set_all</code></td><td><code>relays</code> (list of bool)</td></tr><tr><td>outputs</td><td><code>pulse</code></td><td><code>index</code>, <code>seconds</code> (0.1 – 6553.5)</td></tr><tr><td>outputs</td><td><code>set_relay_config</code></td><td><code>index</code>, <code>inverted</code>, <code>restore</code> (<code>off</code>/<code>on</code>/<code>last</code>)</td></tr><tr><td>inputs</td><td><code>set_input_config</code></td><td><code>index</code>, <code>inverted</code>, <code>debounce_ms</code> (5/20/50/100), <code>event_on</code>, <code>event_off</code>, <code>disabled</code>, <code>long_press_s</code> (0 = off, up to 25.5)</td></tr><tr><td>inputs</td><td><code>set_sensor_power</code></td><td><code>on</code></td></tr><tr><td>inputs</td><td><code>get_counters</code></td><td><code>reset</code> (optional)</td></tr><tr><td>shutters</td><td><code>open</code>, <code>close</code>, <code>stop</code></td><td><code>index</code> (0–3, or <code>&quot;all&quot;</code>; default <code>&quot;all&quot;</code>)</td></tr><tr><td>shutters</td><td><code>toggle</code></td><td><code>index</code>: stop if moving, otherwise the opposite of the last run (one button)</td></tr><tr><td>shutters</td><td><code>up</code>, <code>down</code></td><td><code>index</code>: stop if moving, otherwise open / close (two buttons)</td></tr><tr><td>shutters</td><td><code>learn</code></td><td><code>index</code>: start learning the travel times (again: abort); while learning, any other command for the shutter means "it has arrived"</td></tr><tr><td>shutters</td><td><code>set_position</code></td><td><code>index</code>, <code>position</code> (0 = closed … 100 = open)</td></tr><tr><td>shutters</td><td><code>set_shutter_config</code></td><td><code>index</code>, <code>travel_up_s</code>, <code>travel_down_s</code> (1–300), <code>swap_direction</code>, <code>disabled</code></td></tr></tbody></table></div>
+<p>Shutter positions are 0 = closed, 100 = open. The gateway polls a shutter module every 0.25 s while a motor runs and every 2 s otherwise.</p>
+<h3 id="api-rest">REST</h3>
+<div class="tbl"><table><thead><tr><th>Method</th><th>Path</th><th>Body</th><th>Result</th></tr></thead><tbody><tr><td>GET</td><td><code>/</code></td><td></td><td>web page (public; it asks for the token and then uses this API)</td></tr><tr><td>GET</td><td><code>/api/backup</code></td><td></td><td>backup file (attachment): module registry, module configuration, rules</td></tr><tr><td>POST</td><td><code>/api/restore[?apply_config=1]</code></td><td>backup file</td><td>replaces registry and rules; <code>apply_config</code> also writes the module configuration to the modules</td></tr><tr><td>GET</td><td><code>/api/info</code></td><td></td><td>gateway name, reference <code>DB-GW</code>, version, uptime, bus counters, <code>api</code></td></tr><tr><td>GET</td><td><code>/api/modules</code></td><td></td><td>list of module objects</td></tr><tr><td>GET</td><td><code>/api/modules/{address}</code></td><td></td><td>module object</td></tr><tr><td>PATCH</td><td><code>/api/modules/{address}</code></td><td><code>{&quot;name&quot;: &quot;...&quot;}</code></td><td>rename</td></tr><tr><td>DELETE</td><td><code>/api/modules/{address}[?factory_reset=1]</code></td><td></td><td>forget the module (optionally reset it)</td></tr><tr><td>POST</td><td><code>/api/modules/{address}/command</code></td><td><code>{&quot;command&quot;: &quot;...&quot;, &quot;args&quot;: {...}}</code></td><td>command result</td></tr><tr><td>POST</td><td><code>/api/commission</code></td><td></td><td>modules found and addressed</td></tr><tr><td>POST</td><td><code>/api/scan</code></td><td></td><td>already-commissioned modules found by probing every address</td></tr><tr><td>GET</td><td><code>/api/rules</code></td><td></td><td>list of local rules</td></tr><tr><td>PUT</td><td><code>/api/rules/{id}</code></td><td>rule object</td><td>create or replace a rule (validated)</td></tr><tr><td>DELETE</td><td><code>/api/rules/{id}</code></td><td></td><td>delete a rule</td></tr></tbody></table></div>
+<p>Answers to POST/PATCH/DELETE: <code>{&quot;success&quot;: true, &quot;result&quot;: ...}</code> or <code>{&quot;success&quot;: false, &quot;error&quot;: &quot;...&quot;}</code> with HTTP 400 (bad request), 404 (unknown module), 409 (module answered with an error) or 504 (no answer on the bus).</p>
+<h3 id="api-websocket-api-ws">WebSocket <code>/api/ws</code></h3>
+<p>On connection the gateway sends:</p>
+<pre><code>{&quot;type&quot;: &quot;hello&quot;, &quot;api&quot;: 1, &quot;gateway&quot;: {...}, &quot;modules&quot;: [ ...module objects... ], &quot;rules&quot;: [ ... ]}</code></pre>
+<p>and then, as things happen:</p>
+<div class="tbl"><table><thead><tr><th><code>type</code></th><th>Fields</th></tr></thead><tbody><tr><td><code>module</code></td><td><code>module</code> (full module object: new module, renamed, online/offline)</td></tr><tr><td><code>module_state</code></td><td><code>address</code>, <code>uid</code>, <code>state</code>, <code>config</code></td></tr><tr><td><code>input_event</code></td><td><code>address</code>, <code>uid</code>, <code>input</code> (0–7), <code>event</code> (<code>on</code>/<code>off</code>/<code>long</code>), <code>seq</code>, <code>time</code> (UNIX time of the event)</td></tr><tr><td><code>module_removed</code></td><td><code>address</code>, <code>uid</code></td></tr><tr><td><code>rules</code></td><td><code>rules</code> (full list, after any change)</td></tr><tr><td><code>rule_fired</code></td><td><code>rule</code>, <code>success</code>, <code>ms</code> (time to run the actions), <code>errors</code></td></tr></tbody></table></div>
+<p>Requests from the client carry an <code>id</code> and are answered with <code>{&quot;type&quot;: &quot;result&quot;, &quot;id&quot;: ..., &quot;success&quot;: ..., &quot;result&quot; | &quot;error&quot;: ...}</code>:</p>
+<div class="tbl"><table><thead><tr><th><code>type</code></th><th>Fields</th></tr></thead><tbody><tr><td><code>get_info</code></td><td></td></tr><tr><td><code>get_modules</code></td><td></td></tr><tr><td><code>command</code></td><td><code>address</code>, <code>command</code>, <code>args</code></td></tr><tr><td><code>commission</code></td><td><code>window</code> (optional, s)</td></tr><tr><td><code>scan</code></td><td></td></tr><tr><td><code>rename</code></td><td><code>address</code>, <code>name</code></td></tr><tr><td><code>remove</code></td><td><code>address</code>, <code>factory_reset</code></td></tr><tr><td><code>get_rules</code></td><td></td></tr><tr><td><code>set_rule</code></td><td><code>rule</code></td></tr><tr><td><code>delete_rule</code></td><td><code>id</code></td></tr><tr><td><code>export</code></td><td></td></tr><tr><td><code>import</code></td><td><code>backup</code>, <code>apply_config</code></td></tr></tbody></table></div>
+<h3 id="api-local-rules">Local rules</h3>
+<p>Rules run in the gateway: an input event drives outputs and shutters directly on the bus, without any home automation system or other client connected. They are stored in <code>rules_file</code> (<code>/var/lib/domusbus/rules.json</code>).</p>
+<pre><code>{&quot;id&quot;: &quot;hall-1&quot;, &quot;name&quot;: &quot;Hall button: shutter 1 and light&quot;, &quot;enabled&quot;: true,
+ &quot;trigger&quot;: {&quot;uid&quot;: &quot;&lt;input module uid&gt;&quot;, &quot;input&quot;: 0, &quot;event&quot;: &quot;on&quot;},
+ &quot;actions&quot;: [{&quot;uid&quot;: &quot;&lt;shutter module uid&gt;&quot;, &quot;command&quot;: &quot;toggle&quot;, &quot;args&quot;: {&quot;index&quot;: 0}},
+             {&quot;uid&quot;: &quot;&lt;output module uid&gt;&quot;, &quot;command&quot;: &quot;set_relay&quot;, &quot;args&quot;: {&quot;index&quot;: 2, &quot;state&quot;: &quot;toggle&quot;}}]}</code></pre>
+<ul><li>Modules are referenced by UID (a change of RS485 address does not break the rule). <code>input</code> and <code>index</code> are 0-based.</li><li><code>event</code>: <code>on</code> (pressed), <code>off</code> (released), <code>long</code> (held for the long-press time configured on the input).</li><li>Allowed commands: outputs <code>set_relay</code>, <code>set_all</code>, <code>pulse</code>; shutters <code>open</code>, <code>close</code>, <code>stop</code>, <code>toggle</code>, <code>up</code>, <code>down</code>, <code>set_position</code> (same arguments as in the command table above).</li><li><code>id</code> is 1–40 characters <code>A-Z a-z 0-9 _ . -</code>; it is generated when missing.</li></ul>
+<h3 id="api-commissioning-a-new-module">Commissioning a new module</h3>
+<ol><li>Wire the module to the bus and power it (a new module has no address). To re-address a module that is already commissioned, hold its button for 3 s (status LED blinking fast for 60 s).</li><li>Call <code>commission</code> (REST <code>POST /api/commission</code>, or the <em>Commission modules</em> on the gateway web page or in a client such as Home Assistant). Every module that answers gets an address (the one it had in this gateway, or the first free one) and is added to the registry.</li></ol>
+<h3 id="api-backup-and-restore">Backup and restore</h3>
+<p><code>GET /api/backup</code> (or the <em>Backup</em> tab of the web page) returns one JSON file:</p>
+<pre><code>{&quot;format&quot;: &quot;domusbus-gateway-backup&quot;, &quot;version&quot;: 1, &quot;created&quot;: 1764160000.0,
+ &quot;gateway&quot;: {&quot;id&quot;: &quot;...&quot;, &quot;name&quot;: &quot;...&quot;, &quot;software&quot;: &quot;0.1.0&quot;},
+ &quot;modules&quot;: [{&quot;address&quot;: 1, &quot;uid&quot;: &quot;...&quot;, &quot;module_type&quot;: 160, &quot;reference&quot;: &quot;DB-SHUT4&quot;,
+              &quot;firmware&quot;: [0, 1, 0], &quot;channels&quot;: 4, &quot;name&quot;: &quot;Living room shutters&quot;,
+              &quot;config&quot;: {&quot;shutters&quot;: [{&quot;travel_up_s&quot;: 24.0, &quot;travel_down_s&quot;: 21.5, ...}]}}],
+ &quot;rules&quot;: [ ... ]}</code></pre>
+<p>On a replacement gateway, <code>POST /api/restore</code> with that file rebuilds the module list (same addresses and names) and the rules, then reads every module. The modules keep their address and configuration in their own flash, so normally nothing has to be written to them; <code>apply_config=1</code> writes the configuration of the backup to each module that answers (for example after a module was factory-reset).</p>
+    <div class="part" id="protocolo">RS485 protocol</div>
+    <h3 id="p-1-physical-layer">1. Physical layer</h3>
+<ul><li>Half-duplex, multi-drop RS485 bus, 2 wires (A/B) plus a reference ground.</li><li>Transceiver on the modules: MAX3485.</li><li>STM32 UART: <strong>USART2</strong> (<code>PA1</code>=DE, <code>PA2</code>=TX, <code>PA3</code>=RX), with DE driven by the peripheral itself (<code>HAL_RS485Ex_Init</code>), not by a manually toggled GPIO.</li><li>Baud rate: <strong>115200 8N1</strong>, no flow control. 57600 or 38400 can be used on long or noisy buses.</li><li>End-of-frame detection: <strong>line idle (IDLE)</strong>, using the UART IDLE interrupt (the same mechanism as Modbus RTU). There is no end-of-frame byte and no byte stuffing; the length comes from the <code>LEN</code> field and is confirmed by the CRC.</li><li>Connectors: power (+12 V / 0 V) and RS485 (A / B) are on separate 4-way pluggable terminal blocks (5.08 mm), each with two positions per signal for the in/out daisy chain.</li></ul>
+<h3 id="p-2-frame-format">2. Frame format</h3>
+<pre><code>Offset  Field      Size   Description
+0       SOF        1      Fixed marker 0x7E (helps resynchronising after noise)
+1       DST_ADDR   1      Destination address
+2       SRC_ADDR   1      Source address
+3       CMD        1      Command code (bit 7 = 1 -&gt; response frame)
+4       LEN        1      Payload length (0–32)
+5..     PAYLOAD    LEN    Command-specific data
+5+LEN   CRC16      2      CRC16/MODBUS, little-endian, over bytes [0 .. 4+LEN]</code></pre>
+<ul><li>Maximum frame size: 1+1+1+1+1+32+2 = <strong>39 bytes</strong> (~3.4 ms at 115200 baud).</li><li>CRC16/MODBUS: polynomial 0xA001, initial value 0xFFFF, LSB-first — the same as Modbus RTU, so it can be checked with existing tools.</li><li>A frame is accepted only if <code>SOF == 0x7E</code>, the number of bytes received between two idle periods is exactly <code>5 + LEN + 2</code>, and the CRC is valid. Otherwise it is silently discarded (no response). The master (gateway) is responsible for retrying a request that gets no answer in time. Recommended timeout: 100 ms after the end of the request (a module may delay an answer by up to ~40 ms while it erases a flash page).</li></ul>
+<h3 id="p-3-addressing">3. Addressing</h3>
+<div class="tbl"><table><thead><tr><th>Address</th><th>Meaning</th></tr></thead><tbody><tr><td><code>0x00</code></td><td>Broadcast — every commissioned module processes the frame</td></tr><tr><td><code>0x01</code>–<code>0xFB</code></td><td>Unicast addresses assignable to modules (251 modules)</td></tr><tr><td><code>0xFC</code></td><td>Reserved</td></tr><tr><td><code>0xFD</code></td><td>Broadcast to <strong>uncommissioned</strong> modules (see section 5)</td></tr><tr><td><code>0xFE</code></td><td>Pseudo-address a module uses as <code>SRC_ADDR</code> while it has no address</td></tr><tr><td><code>0xFF</code></td><td>Gateway address (bus master)</td></tr></tbody></table></div>
+<p>Rules:</p>
+<ul><li>Gateway → module frames: <code>SRC_ADDR = 0xFF</code>; <code>DST_ADDR</code> = module address, <code>0x00</code> (broadcast) or <code>0xFD</code> (broadcast to uncommissioned modules).</li><li>Module → gateway frames: <code>DST_ADDR = 0xFF</code>; <code>SRC_ADDR</code> = module address (or <code>0xFE</code> while uncommissioned).</li><li>The bus is strictly master/slave: a module <strong>never</strong> transmits unless it has been addressed, except during discovery (section 5), where it answers a broadcast to uncommissioned modules after a random delay.</li><li>Broadcast frames (<code>DST_ADDR = 0x00</code>) are processed but <strong>not answered</strong> by the DB-IN8, so several modules never answer at the same time.</li></ul>
+<p>The module address is assigned in software and stored in the module's internal flash .</p>
+<h3 id="p-4-command-set">4. Command set</h3>
+<p><code>CMD</code> has bit 7 = 0 in gateway requests and bit 7 = 1 in module responses (response = <code>request CMD | 0x80</code>). An error response always uses <code>CMD = 0xFF</code>. Commands a module does not implement are answered with error <code>0x01</code> (unknown command).</p>
+<h4 id="p-4-1-commands-common-to-every-module">4.1 Commands common to every module</h4>
+<div class="tbl"><table><thead><tr><th>CMD</th><th>Name</th><th>Request payload</th><th>Response payload</th></tr></thead><tbody><tr><td>0x01</td><td><code>PING</code></td><td>(empty)</td><td>(empty) — confirms the module is alive and addressed</td></tr><tr><td>0x02</td><td><code>GET_STATUS</code></td><td>(empty)</td><td>module-specific (4.2 / 4.3 / 4.4)</td></tr><tr><td>0x06</td><td><code>GET_CONFIG</code></td><td><code>index</code>(1, or <code>0xFF</code> = all)</td><td>module-specific (4.2 / 4.3 / 4.4)</td></tr><tr><td>0x07</td><td><code>SET_CONFIG</code></td><td><code>index</code>(1) + configuration (module-specific)</td><td>applied configuration (echo)</td></tr><tr><td>0x08</td><td><code>GET_INFO</code></td><td>(empty)</td><td><code>module_type</code>(1) + <code>fw_major</code>(1) + <code>fw_minor</code>(1) + <code>fw_patch</code>(1) + <code>uid</code>(12) + <code>num_channels</code>(1)</td></tr><tr><td>0x09</td><td><code>DISCOVER</code></td><td>(empty, broadcast <code>DST=0xFD</code> only)</td><td><code>uid</code>(12) — only uncommissioned modules answer, after a random delay</td></tr><tr><td>0x0A</td><td><code>ASSIGN_ADDRESS</code></td><td><code>uid</code>(12) + <code>new_address</code>(1)</td><td><code>new_address</code>(1) — already sent with the new address as <code>SRC_ADDR</code></td></tr><tr><td>0x0B</td><td><code>FACTORY_RESET</code></td><td><code>uid</code>(12) (safety confirmation)</td><td>(empty) — module returns to <code>0xFE</code> with default configuration</td></tr></tbody></table></div>
+<h4 id="p-4-2-output-modules-db-out8-l-db-out8-m">4.2 Output modules (DB-OUT8-L, DB-OUT8-M)</h4>
+<div class="tbl"><table><thead><tr><th>CMD</th><th>Name</th><th>Request payload</th><th>Response payload</th></tr></thead><tbody><tr><td>0x02</td><td><code>GET_STATUS</code></td><td>(empty)</td><td><code>relay_bitmap</code>(1) + <code>fault_flags</code>(1)</td></tr><tr><td>0x03</td><td><code>SET_RELAY</code></td><td><code>index</code>(1) + <code>action</code>(1: 0=off, 1=on, 2=toggle)</td><td><code>relay_bitmap</code>(1) (resulting state of all relays)</td></tr><tr><td>0x04</td><td><code>SET_ALL_RELAYS</code></td><td><code>relay_bitmap</code>(1)</td><td><code>relay_bitmap</code>(1)</td></tr><tr><td>0x05</td><td><code>PULSE_RELAY</code></td><td><code>index</code>(1) + <code>duration_x100ms</code>(2, LE)</td><td><code>relay_bitmap</code>(1)</td></tr><tr><td>0x06</td><td><code>GET_CONFIG</code></td><td><code>index</code>(1, or <code>0xFF</code> = all)</td><td><code>config_byte</code>(1) per requested relay</td></tr><tr><td>0x07</td><td><code>SET_CONFIG</code></td><td><code>index</code>(1) + <code>config_byte</code>(1)</td><td><code>config_byte</code>(1)</td></tr></tbody></table></div>
+<p>The output module <code>config_byte</code> and <code>fault_flags</code> are described in the DB-OUT8-L repository.</p>
+<h4 id="p-4-3-input-modules-db-in8">4.3 Input modules (DB-IN8)</h4>
+<div class="tbl"><table><thead><tr><th>CMD</th><th>Name</th><th>Request payload</th><th>Response payload</th></tr></thead><tbody><tr><td>0x02</td><td><code>GET_STATUS</code></td><td>(empty)</td><td><code>input_bitmap</code>(1) + <code>fault_flags</code>(1) + <code>pending_events</code>(1)</td></tr><tr><td>0x06</td><td><code>GET_CONFIG</code></td><td><code>index</code>(1, or <code>0xFF</code> = all)</td><td><code>input_flags</code>(1) + <code>long_press_x100ms</code>(1) per requested input</td></tr><tr><td>0x07</td><td><code>SET_CONFIG</code></td><td><code>index</code>(1) + <code>input_flags</code>(1) + <code>long_press_x100ms</code>(1)</td><td><code>input_flags</code>(1) + <code>long_press_x100ms</code>(1)</td></tr><tr><td>0x10</td><td><code>GET_EVENTS</code></td><td>(empty) or <code>ack_seq</code>(1)</td><td><code>pending</code>(1) + up to 7 × event (4 bytes)</td></tr><tr><td>0x11</td><td><code>GET_COUNTERS</code></td><td><code>index</code>(1, or <code>0xFF</code> = all) [+ <code>reset</code>(1)]</td><td><code>counter</code>(2, LE) per requested input</td></tr><tr><td>0x12</td><td><code>SET_SENSOR_POWER</code></td><td><code>on</code>(1: 0 = off, 1 = on)</td><td><code>on</code>(1) + <code>fault_flags</code>(1)</td></tr></tbody></table></div>
+<p><code>input_bitmap</code>: bit i = 1 → input i (0 = input 1) active, after debounce and inversion.</p>
+<p><code>input_flags</code> (per input, stored in flash):</p>
+<pre><code>bit 0       inverted        0 = active when the contact closes to 0V, 1 = active when it opens
+bit 1-2     debounce        0 = 20 ms, 1 = 5 ms, 2 = 50 ms, 3 = 100 ms
+bit 3       event_on        queue an ON event when the input activates
+bit 4       event_off       queue an OFF event when the input releases
+bit 5       disabled        input ignored (always inactive, no events)
+bit 6-7     reserved (must be 0, otherwise error 0x02)</code></pre>
+<p>Default: <code>0x18</code> (normal logic, 20 ms, ON and OFF events).</p>
+<p><code>long_press_x100ms</code>: 0 = no long-press detection; otherwise a LONG event is queued once the input stays active for that time (100 ms units, up to 25.5 s).</p>
+<p><strong>Events.</strong> The module keeps a queue of the last 32 events. Each event is 4 bytes:</p>
+<pre><code>seq         (1)  sequence number, +1 for every queued event (wraps at 256)
+code        (1)  bits 0-2 = input index (0 = input 1), bits 4-7 = type:
+                 1 = ON, 2 = OFF, 3 = LONG (held for long_press_x100ms)
+age_x10ms   (2)  LE, time since the event in 10 ms units (saturates at 0xFFFF)</code></pre>
+<p><code>GET_EVENTS</code> without payload returns the oldest queued events without removing them. <code>GET_EVENTS</code> with <code>ack_seq</code> first removes every queued event up to and including <code>ack_seq</code>, then returns the oldest remaining ones. A gateway therefore polls with the <code>seq</code> of the last event it has processed; if a response is lost, the next poll returns the same events again and nothing is lost. <code>pending</code> is the number of events still queued (including the returned ones). When the queue is full, the oldest event is dropped and <code>fault_flags</code> bit 2 is set.</p>
+<p>Recommended polling: <code>GET_STATUS</code> or <code>GET_EVENTS</code> to each input module every 20–50 ms.</p>
+<p><strong>Counters.</strong> Each input counts its activations (ON transitions) since power-up (16 bits, wrapping). <code>GET_COUNTERS</code> with <code>reset</code> = 1 clears the returned counters after reading them. Counters are not stored in flash.</p>
+<p><code>fault_flags</code> (DB-IN8):</p>
+<pre><code>bit 0       flash_store_error     the last configuration save failed
+bit 1       config_defaulted      configuration was reset to defaults (blank/corrupted flash)
+bit 2       events_lost           event queue overflow since the previous GET_STATUS (cleared on read)
+bit 3       sensor_overload       5 V sensor output in over-current or thermal shutdown
+bit 4       sensor_power_off      5 V sensor output switched off by SET_SENSOR_POWER
+bit 5-7     reserved</code></pre>
+<h4 id="p-4-4-shutter-modules-db-shut4">4.4 Shutter modules (DB-SHUT4)</h4>
+<div class="tbl"><table><thead><tr><th>CMD</th><th>Name</th><th>Request payload</th><th>Response payload</th></tr></thead><tbody><tr><td>0x02</td><td><code>GET_STATUS</code></td><td>(empty)</td><td>4 × (<code>position</code>(1) + <code>motion</code>(1)) + <code>fault_flags</code>(1)</td></tr><tr><td>0x20</td><td><code>SHUTTER</code></td><td><code>index</code>(1, or <code>0xFF</code> = all) + <code>action</code>(1) [+ <code>position</code>(1)]</td><td>same as <code>GET_STATUS</code></td></tr><tr><td>0x06</td><td><code>GET_CONFIG</code></td><td><code>index</code>(1, or <code>0xFF</code> = all)</td><td><code>travel_up</code>(2, LE) + <code>travel_down</code>(2, LE) + <code>flags</code>(1) per shutter</td></tr><tr><td>0x07</td><td><code>SET_CONFIG</code></td><td><code>index</code>(1) + <code>travel_up</code>(2, LE) + <code>travel_down</code>(2, LE) + <code>flags</code>(1)</td><td><code>travel_up</code>(2) + <code>travel_down</code>(2) + <code>flags</code>(1)</td></tr></tbody></table></div>
+<p><code>index</code>: 0 = shutter 1 … 3 = shutter 4.</p>
+<p><code>action</code>:</p>
+<pre><code>0   STOP
+1   OPEN       (go to 100 %)
+2   CLOSE      (go to 0 %)
+3   GOTO       go to `position` (0–100 %, 0 = closed, 100 = open); `position` is required
+4   TOGGLE     stop if moving; otherwise run the opposite way to the last run
+               (close when fully open, open when fully closed): one-button control
+5   UP         stop if moving, otherwise open: UP button of a two-button control
+6   DOWN       stop if moving, otherwise close: DOWN button of a two-button control
+7   LEARN      start learning the travel times (or abort a learning in progress)</code></pre>
+<p>A <code>SHUTTER</code> frame sent to the broadcast address (<code>0x00</code>) is applied by every shutter module and not answered (e.g. "close everything").</p>
+<p><code>position</code>: 0–100 % (0 = closed, 100 = open), or <code>0xFF</code> = unknown. <code>motion</code>: 0 = stopped, 1 = opening, 2 = closing; bit 7 set = learning the travel times.</p>
+<p><strong>Learning the travel times</strong> (<code>LEARN</code>): the shutter opens; when it is fully open, the installer sends any other command for that shutter (a wall button bound to it, STOP from the gateway or Home Assistant, …). The shutter then closes and the time until the next command is stored as <code>travel_down</code>; it opens again and the time until the next command is stored as <code>travel_up</code>. The position is then 100 %. The first run gives up waiting after 300 s and continues; a timing run with no command within 300 s (or a time outside 1–300 s) aborts the learning, keeps the previous times and sets <code>fault_flags</code> bit 2. <code>LEARN</code> during learning aborts it. The top-panel LEDs of the shutter blink fast while learning.</p>
+<p>The position is estimated from the run time and the configured travel times. A run to 0 % or 100 % lasts longer than the travel (<code>travel / 10 + 1 s</code>) so the motor reaches its own end-stop; this re-synchronises the position. With an unknown position (new module, configuration change), <code>GOTO</code> to an intermediate position first runs to the nearest end and then to the target; <code>OPEN</code>, <code>CLOSE</code> and <code>TOGGLE</code> work normally.</p>
+<p>Reversing: a command in the opposite direction stops the motor, waits 0.6 s and then starts in the new direction. The direction relay only switches while the power relay is open.</p>
+<p>Configuration (per shutter, stored in flash):</p>
+<pre><code>travel_up      time to open fully, in 100 ms units (10–3000 = 1 s–5 min); default 300 (30 s);
+               set by LEARN or written directly
+travel_down    time to close fully, in 100 ms units (10–3000); default 300
+flags bit 0    swap_direction  motor wired the other way round (UP and DOWN exchanged)
+flags bit 1    disabled        commands ignored, relays always open
+flags bit 2-7  reserved (must be 0, otherwise error 0x02)</code></pre>
+<p>Changing <code>swap_direction</code> stops the shutter and marks its position as unknown.</p>
+<p><code>fault_flags</code> (DB-SHUT4):</p>
+<pre><code>bit 0       flash_store_error     the last save to flash failed
+bit 1       config_defaulted      configuration was reset to defaults (blank/corrupted flash)
+bit 2       learn_failed          the last learning of the travel times was aborted
+bit 3-7     reserved</code></pre>
+<p>Recommended polling: <code>GET_STATUS</code> every 200–500 ms while a shutter moves, every 1–5 s otherwise.</p>
+<h4 id="p-4-5-module-types">4.5 Module types</h4>
+<p><code>module_type</code> (<code>GET_INFO</code> response) — ranges reserved per module category, for the whole ecosystem:</p>
+<div class="tbl"><table><thead><tr><th>Range</th><th>Category</th></tr></thead><tbody><tr><td><code>0x01</code>–<code>0x1F</code></td><td>Outputs (relays / digital actuators)</td></tr><tr><td><code>0x20</code>–<code>0x3F</code></td><td>Inputs (buttons, dry contacts)</td></tr><tr><td><code>0x40</code>–<code>0x5F</code></td><td>Dimmers / analogue outputs (0–10V, PWM, triac)</td></tr><tr><td><code>0x60</code>–<code>0x7F</code></td><td>Sensors (temperature, humidity, etc.)</td></tr><tr><td><code>0x80</code>–<code>0x9F</code></td><td>HVAC (thermostats, valves)</td></tr><tr><td><code>0xA0</code>–<code>0xBF</code></td><td>Blinds / shutters</td></tr><tr><td><code>0xC0</code>–<code>0xEF</code></td><td>Reserved for future categories</td></tr><tr><td><code>0xF0</code>–<code>0xFE</code></td><td>Special / system modules (gateway, repeater)</td></tr><tr><td><code>0xFF</code></td><td>Reserved</td></tr></tbody></table></div>
+<p>Assigned codes (each DomusBus reference has its own code; the hardware revision, e.g. <code>r1.0</code>, does not change it):</p>
+<div class="tbl"><table><thead><tr><th><code>module_type</code></th><th>Reference</th><th>Module</th></tr></thead><tbody><tr><td><code>0x01</code></td><td><code>DB-OUT8-L</code></td><td>8 outputs, latching relay</td></tr><tr><td><code>0x02</code></td><td><code>DB-OUT8-M</code></td><td>8 outputs, monostable relay</td></tr><tr><td><code>0x20</code></td><td><code>DB-IN8</code></td><td>8 inputs</td></tr><tr><td><code>0xA0</code></td><td><code>DB-SHUT4</code></td><td>4 shutters (interlocked relays)</td></tr><tr><td><code>0xF0</code></td><td><code>DB-GW</code></td><td>Gateway (bus master; BeagleBone)</td></tr></tbody></table></div>
+<p>References use the format <code>DB-&lt;function&gt;&lt;channels&gt;[-&lt;variant&gt;]</code>, with the hardware revision given separately (<code>DB-OUT8-L r1.0</code>). Reserved for future modules, with no code assigned yet: <code>DB-DIM4</code> (4-channel dimmer). The firmware in this repository returns <code>0xA0</code>.</p>
+<h4 id="p-4-6-errors">4.6 Errors</h4>
+<p>Error response (<code>CMD = 0xFF</code>): payload = <code>original_cmd</code>(1) + <code>error_code</code>(1).</p>
+<div class="tbl"><table><thead><tr><th>error_code</th><th>Meaning</th></tr></thead><tbody><tr><td>0x01</td><td>Unknown command</td></tr><tr><td>0x02</td><td>Invalid parameter (e.g. index &gt; 7)</td></tr><tr><td>0x03</td><td>Module not commissioned yet</td></tr><tr><td>0x04</td><td>Failed to store in flash</td></tr></tbody></table></div>
+<h3 id="p-5-commissioning-address-assignment">5. Commissioning (address assignment)</h3>
+<p>Recommended flow (the installer adds one module at a time):</p>
+<ol><li>A new module boots with blank configuration flash → it enters the <strong>uncommissioned</strong> state, <code>SRC_ADDR = 0xFE</code>. It never transmits on its own initiative.</li><li>The installer holds the module's <code>BUT</code> button (<code>PA15</code>, top-board button) for ≥ 3 s → the module opens a <strong>commissioning window</strong> (status LED blinking fast) for 60 s, even if it was already commissioned (this allows re-addressing it or moving it to another gateway).</li><li>The gateway broadcasts <code>DISCOVER</code> (<code>DST=0xFD</code>). Only modules with an open commissioning window, or uncommissioned ones, answer, after a random delay (0–200 ms, derived from the STM32 96-bit UID).</li><li>The gateway receives the module <code>uid</code> and sends <code>ASSIGN_ADDRESS</code> (broadcast <code>DST=0xFD</code>) with that <code>uid</code> and the new address. Only the module whose UID matches applies it; the others ignore the frame.</li><li>The module stores the new address in flash and answers using the new address as <code>SRC_ADDR</code>.</li></ol>
+<p><code>FACTORY_RESET</code> returns a module to the uncommissioned state (e.g. before reusing it in another installation).</p>
+<h3 id="p-6-liveness-supervision">6. Liveness / supervision</h3>
+<ul><li>The gateway detects a missing module by the lack of answers to its periodic polls.</li><li>Each module has its own independent watchdog (IWDG), unrelated to the bus, which recovers the firmware if a task locks up . This is not part of the RS485 protocol.</li></ul>
+  </main>
+</div>
+<footer>© 2026 Microsystems · DomusBus · GPL-3.0-or-later · <a href="./">DomusBus</a> · <a href="/">microsystems.pt</a></footer>
+</body>
+</html>
