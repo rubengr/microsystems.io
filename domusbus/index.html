@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title id="page-title">DomusBus — Domótica aberta para o quadro elétrico</title>
+<meta name="description" content="DomusBus: módulos de domótica para calha DIN (saídas, entradas, estores) num bus RS485, com gateway local, regras que funcionam sem a cloud e hardware e firmware abertos. Microsystems, Portugal." />
+<link rel="icon" href="img/microsystems.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+/* Same tokens as microsystems.pt; the DIN rail is the page's motif. */
+:root {
+  --bg: #060a0d;
+  --bg2: #0b1117;
+  --bg3: #101820;
+  --accent: #1aa8c4;
+  --accent2: #ff7a00;
+  --green: #39ff14;
+  --led-green: #3ddc6a;
+  --led-red: #ff4444;
+  --text: #c8d8e8;
+  --bright: #ddeaf6;
+  --muted: #6b8396;
+  --line: rgba(26,168,196,0.15);
+  --module: #e9edf0;
+  --module-ink: #1d2730;
+  --mono: 'Share Tech Mono', ui-monospace, Menlo, Consolas, monospace;
+  --head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Barlow', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(26,168,196,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26,168,196,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+img { max-width: 100%; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent2); outline-offset: 3px; }
+
+/* ---------- language (same mechanism as the main site) ---------- */
+[data-lang] { display: none; }
+.lang-pt [data-lang="pt"] { display: block; }
+.lang-pt span[data-lang="pt"], .lang-pt a[data-lang="pt"] { display: inline; }
+.lang-en [data-lang="en"] { display: block; }
+.lang-en span[data-lang="en"], .lang-en a[data-lang="en"] { display: inline; }
+.lang-pt ul[data-lang="pt"], .lang-en ul[data-lang="en"] { display: grid; }
+.lang-pt [data-lang="en"], .lang-en [data-lang="pt"] { display: none !important; }
+
+/* ---------- bars ---------- */
+.lang-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: calc(30px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  background: rgba(6,10,13,0.95);
+  border-bottom: 1px solid rgba(26,168,196,0.08);
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.lang-btn {
+  font-family: var(--mono); font-size: 0.6rem; letter-spacing: 2px;
+  padding: 3px 10px; background: transparent; color: var(--muted);
+  border: 1px solid rgba(26,168,196,0.2); cursor: pointer; text-transform: uppercase;
+}
+.lang-btn.active, .lang-btn:hover { color: var(--accent); border-color: var(--accent); }
+nav {
+  position: fixed; left: 0; right: 0; z-index: 100;
+  top: calc(30px + env(safe-area-inset-top, 0px));
+  height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(6,10,13,0.88); backdrop-filter: blur(14px);
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.nav-home { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.nav-home img { height: 38px; width: auto; }
+.nav-home .crumb { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+.nav-home .crumb b { color: var(--accent); font-weight: 400; }
+.nav-links { display: flex; gap: 24px; list-style: none; }
+.nav-links a {
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); text-decoration: none;
+}
+.nav-links a:hover { color: var(--accent); }
+
+/* ---------- layout ---------- */
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 1180px; margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+section { position: relative; z-index: 1; padding-block: 96px; border-top: 1px solid var(--line); }
+section.alt { background: var(--bg2); }
+.section-tag {
+  font-family: var(--mono); font-size: 0.63rem; letter-spacing: 4px; color: var(--accent);
+  text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+}
+.section-tag::before { content: ''; display: block; width: 24px; height: 1px; background: var(--accent); }
+.section-title {
+  font-family: var(--head); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(2rem, 4.5vw, 3.6rem); line-height: 1; letter-spacing: -0.5px; color: var(--bright);
+  text-wrap: balance;
+}
+.lead { max-width: 62ch; color: var(--muted); font-weight: 300; font-size: 1.02rem; margin-top: 20px; }
+.lead strong { color: var(--text); font-weight: 500; }
+
+/* ---------- hero ---------- */
+.hero { padding-top: 150px; padding-bottom: 72px; border-top: 0; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; }
+.eyebrow { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; }
+.hero h1 {
+  font-family: var(--head); font-weight: 900; text-transform: uppercase; color: var(--bright);
+  font-size: clamp(2.7rem, 6.4vw, 5.6rem); line-height: 0.92; letter-spacing: -1px; margin-top: 18px;
+  text-wrap: balance;
+}
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero .lead { font-size: 1.08rem; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+.btn {
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase;
+  padding: 13px 26px; text-decoration: none; display: inline-block; border: 1px solid var(--accent);
+}
+.btn.primary { background: var(--accent); color: var(--bg); }
+.btn.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn.ghost { color: var(--accent); }
+.btn.ghost:hover { color: var(--accent2); border-color: var(--accent2); }
+.status {
+  margin-top: 28px; display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase;
+}
+.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); flex: none; }
+
+/* DIN rail with module fronts (widths in DIN units of 17.5 mm) */
+.panel { position: relative; padding: 26px 18px 18px; background: #0d151c; border: 1px solid var(--line); }
+.panel::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 26px; transform: translateY(-50%);
+  background: linear-gradient(#9aa6af, #c9d1d7 30%, #8b969f 70%, #b5bec5);
+  box-shadow: 0 1px 0 rgba(0,0,0,.5) inset;
+}
+.panel-label { position: absolute; top: 6px; left: 12px; font-family: var(--mono); font-size: 0.55rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+.rail { position: relative; display: flex; gap: 3px; align-items: stretch; }
+.mod {
+  position: relative; background: var(--module); color: var(--module-ink);
+  border-radius: 3px; padding: 10px 8px 12px; min-width: 0;
+  box-shadow: 0 6px 16px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.25) inset;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.mod.u3 { flex: 3; } .mod.u6 { flex: 6; }
+.mod-ref { font-family: var(--head); font-weight: 700; font-size: clamp(0.62rem, 1.15vw, 0.86rem); letter-spacing: .5px; line-height: 1; }
+.mod-ref small { display: block; font-family: var(--mono); font-weight: 400; font-size: 0.5rem; letter-spacing: 1px; color: #5d6b76; margin-top: 3px; }
+.window { background: #11181e; border-radius: 2px; padding: 8px 6px; display: grid; gap: 6px; }
+.leds { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; justify-items: center; }
+.mod.u3 .leds { grid-template-columns: repeat(4, 1fr); }
+.led { width: 7px; height: 7px; border-radius: 1px; background: #24313a; }
+.led.on { background: var(--led-green); box-shadow: 0 0 6px var(--led-green); }
+.led.red.on { background: var(--led-red); box-shadow: 0 0 6px var(--led-red); }
+.nums { display: grid; grid-template-columns: repeat(8, 1fr); font-family: var(--mono); font-size: 0.45rem; color: #6f7f8b; text-align: center; }
+.mod.u3 .nums { grid-template-columns: repeat(4, 1fr); }
+.statusrow { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 0.45rem; color: #6f7f8b; }
+.statusrow .led { width: 6px; height: 6px; }
+.prog { margin-left: auto; width: 9px; height: 9px; border-radius: 50%; background: #2c3a44; box-shadow: 0 0 0 1px #46555f inset; }
+.terminals { display: flex; gap: 3px; }
+.terminals span { flex: 1; height: 9px; background: #2f9c58; border-radius: 1px; }
+.bus { position: relative; margin-top: 14px; display: grid; gap: 4px; }
+.bus i { display: block; height: 2px; }
+.bus i:nth-child(1) { background: var(--accent); }
+.bus i:nth-child(2) { background: var(--accent2); }
+.bus span { font-family: var(--mono); font-size: 0.55rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+
+@keyframes sys { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .15; } }
+@keyframes moving { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .1; } }
+@keyframes press { 0%, 88% { background: #24313a; box-shadow: none; } 90%, 98% { background: var(--led-green); box-shadow: 0 0 6px var(--led-green); } 100% { background: #24313a; } }
+.led.sys { animation: sys 1s steps(1) infinite; }
+.led.move { animation: moving .5s steps(1) infinite; }
+.led.press { animation: press 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .led.sys, .led.move, .led.press { animation: none; } }
+
+/* ---------- principles ---------- */
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 48px; background: var(--line); border: 1px solid var(--line); }
+.cell { background: var(--bg2); padding: 30px 26px; }
+section.alt .cell { background: var(--bg3); }
+.cell h3 { font-family: var(--head); font-weight: 700; font-size: 1.45rem; text-transform: uppercase; color: var(--bright); line-height: 1.05; }
+.cell p { color: var(--muted); font-weight: 300; margin-top: 12px; font-size: 0.94rem; }
+.cell .k { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; margin-bottom: 12px; }
+
+/* ---------- architecture ---------- */
+.arch { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.4fr); align-items: stretch; gap: 0; }
+.node { border: 1px solid var(--line); background: var(--bg3); padding: 22px 20px; min-width: 0; }
+.node.optional { border-style: dashed; }
+.node .k { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.node h4 { font-family: var(--head); font-size: 1.35rem; font-weight: 700; text-transform: uppercase; color: var(--bright); margin-top: 6px; line-height: 1.05; }
+.node p { color: var(--muted); font-size: 0.86rem; font-weight: 300; margin-top: 8px; }
+.node ul { list-style: none; margin-top: 10px; display: grid; gap: 4px; }
+.node li { font-family: var(--mono); font-size: 0.72rem; color: var(--text); }
+.node li b { color: var(--accent); font-weight: 400; }
+.link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; min-width: 96px; }
+.link i { display: block; width: 100%; height: 2px; background: var(--accent); }
+.link.bus485 i { background: linear-gradient(90deg, var(--accent) 50%, var(--accent2) 50%); }
+.link span { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; text-align: center; }
+.frame { margin-top: 36px; border: 1px solid var(--line); background: var(--bg); padding: 18px 20px; overflow-x: auto; }
+.frame .k { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+.bytes { display: flex; gap: 2px; font-family: var(--mono); font-size: 0.78rem; min-width: 560px; }
+.bytes div { flex: 1; border: 1px solid var(--line); padding: 8px 6px; text-align: center; background: var(--bg3); }
+.bytes div.w2 { flex: 2; } .bytes div.w4 { flex: 4; }
+.bytes b { display: block; color: var(--accent); font-weight: 400; }
+.bytes small { display: block; color: var(--muted); font-size: 0.58rem; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+/* ---------- modules ---------- */
+.mods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; margin-top: 48px; }
+.card { background: var(--bg3); display: flex; flex-direction: column; min-width: 0; border: 1px solid transparent; }
+.card:hover { border-color: var(--line); }
+.card .pic { background: linear-gradient(135deg, #08121a, #0c1e2a); height: 250px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.card .pic img { max-height: 236px; width: auto; object-fit: contain; }
+.card .badge { position: absolute; top: 12px; right: 12px; font-family: var(--mono); font-size: 0.55rem; letter-spacing: 2px; text-transform: uppercase; padding: 4px 10px; background: var(--accent2); color: var(--bg); }
+.card .body { padding: 24px 24px 26px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.ref { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; }
+.card h3 { font-family: var(--head); font-size: 1.6rem; font-weight: 700; text-transform: uppercase; color: var(--bright); line-height: 1.05; }
+.card p { color: var(--muted); font-weight: 300; font-size: 0.9rem; }
+.specs { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: auto; }
+.specs div { background: var(--bg2); padding: 9px 12px; min-width: 0; }
+.specs small { display: block; font-family: var(--mono); font-size: 0.52rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+.specs > div > span { font-family: var(--mono); font-size: 0.8rem; color: var(--accent); }
+.common { margin-top: 2px; background: var(--bg3); padding: 22px 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.common div small { display: block; font-family: var(--mono); font-size: 0.55rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+.common > div > span { font-size: 0.92rem; color: var(--text); }
+
+/* ---------- shutters ---------- */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; margin-top: 48px; align-items: start; }
+.wiring { border: 1px solid var(--line); background: var(--bg3); padding: 22px; }
+.wiring svg { width: 100%; height: auto; display: block; }
+.wiring .cap { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-top: 12px; }
+.steps { list-style: none; display: grid; gap: 2px; margin-top: 20px; counter-reset: s; }
+.steps li { background: var(--bg3); padding: 16px 18px 16px 60px; position: relative; color: var(--muted); font-weight: 300; font-size: 0.92rem; counter-increment: s; }
+.steps li::before { content: counter(s); position: absolute; left: 18px; top: 13px; font-family: var(--head); font-weight: 900; font-size: 1.6rem; color: var(--accent); line-height: 1; }
+.steps li b { color: var(--text); font-weight: 500; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 2px; }
+.modes div { background: var(--bg3); padding: 16px 18px; }
+.modes h4 { font-family: var(--head); font-weight: 700; text-transform: uppercase; font-size: 1.05rem; color: var(--bright); }
+.modes p { color: var(--muted); font-size: 0.86rem; font-weight: 300; margin-top: 4px; }
+.seq { font-family: var(--mono); font-size: 0.74rem; color: var(--accent); }
+
+/* ---------- gateway ---------- */
+.shot { border: 1px solid var(--line); background: var(--bg3); padding: 10px; }
+.shot img { display: block; width: 100%; height: auto; }
+.feat { list-style: none; display: grid; gap: 2px; }
+.feat li { background: var(--bg3); padding: 16px 18px; }
+.feat h4 { font-family: var(--head); font-weight: 700; text-transform: uppercase; font-size: 1.1rem; color: var(--bright); }
+.feat p { color: var(--muted); font-size: 0.88rem; font-weight: 300; margin-top: 3px; }
+
+/* ---------- open source ---------- */
+.table { margin-top: 40px; overflow-x: auto; border: 1px solid var(--line); }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 0.9rem; vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; font-weight: 400; background: var(--bg3); }
+td.mono { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); }
+td { color: var(--text); }
+tr:last-child td { border-bottom: 0; }
+
+/* ---------- contact ---------- */
+.contact { display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; }
+footer { position: relative; z-index: 1; border-top: 1px solid var(--line); background: var(--bg2); padding-block: 26px calc(26px + env(safe-area-inset-bottom, 0px)); }
+footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+footer img { height: 28px; width: auto; opacity: .85; }
+footer p { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); letter-spacing: 1px; }
+footer a { color: var(--muted); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .hero-grid, .split { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .arch { grid-template-columns: minmax(0, 1fr); }
+  .link { flex-direction: row; padding: 10px 0; min-width: 0; }
+  .link i { width: 2px; height: 26px; }
+  .link.bus485 i { background: linear-gradient(var(--accent) 50%, var(--accent2) 50%); }
+  .common { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav-links { display: none; }
+}
+@media (max-width: 720px) {
+  section { padding-block: 64px; }
+  .cols3, .mods, .modes { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-top: 124px; }
+  .nav-home .crumb { display: none; }
+}
+@media (max-width: 420px) {
+  .common { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding-inline: 10px; }
+}
+</style>
+</head>
+<body class="lang-pt">
+
+<div class="lang-bar">
+  <button class="lang-btn active" data-set-lang="pt">PT</button>
+  <button class="lang-btn" data-set-lang="en">EN</button>
+</div>
+
+<nav>
+  <a href="/" class="nav-home" aria-label="microsystems.pt">
+    <img src="img/microsystems.png" alt="Microsystems" />
+    <span class="crumb">/ <b>DomusBus</b></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#sistema"><span data-lang="pt">Sistema</span><span data-lang="en">System</span></a></li>
+    <li><a href="#modulos"><span data-lang="pt">Módulos</span><span data-lang="en">Modules</span></a></li>
+    <li><a href="#estores"><span data-lang="pt">Estores</span><span data-lang="en">Shutters</span></a></li>
+    <li><a href="#gateway">Gateway</a></li>
+    <li><a href="#aberto"><span data-lang="pt">Código aberto</span><span data-lang="en">Open source</span></a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">DomusBus // RS485 // <span data-lang="pt">calha DIN</span><span data-lang="en">DIN rail</span></div>
+      <h1>
+        <span data-lang="pt">Domótica <em>aberta</em> para o quadro elétrico</span>
+        <span data-lang="en"><em>Open</em> home automation for the electrical panel</span>
+      </h1>
+      <p class="lead" data-lang="pt">Módulos de saídas, entradas e estores ligados por um bus RS485 a um gateway local. As regras correm no próprio gateway, por isso a casa funciona sem internet e sem servidor de domótica. Hardware, firmware e protocolo são abertos: nunca fica preso a um fabricante.</p>
+      <p class="lead" data-lang="en">Output, input and shutter modules connected by an RS485 bus to a local gateway. Rules run in the gateway itself, so the house keeps working without internet and without a home automation server. Hardware, firmware and protocol are open: you are never tied to one manufacturer.</p>
+      <div class="cta">
+        <a class="btn primary" href="#modulos"><span data-lang="pt">Ver módulos</span><span data-lang="en">See the modules</span></a>
+        <a class="btn ghost" href="/#contato"><span data-lang="pt">Pedir informação</span><span data-lang="en">Ask for details</span></a>
+      </div>
+      <div class="status"><i></i>
+        <span data-lang="pt">Em desenvolvimento · primeira série r1.0 em preparação</span>
+        <span data-lang="en">In development · first r1.0 batch in preparation</span>
+      </div>
+    </div>
+
+    <div class="panel" role="img" aria-label="DomusBus modules on a DIN rail: DB-IN8, DB-OUT8-L and DB-SHUT4 with their status LEDs">
+      <span class="panel-label">TH35 · 17.5 mm / <span data-lang="pt">módulo</span><span data-lang="en">module</span></span>
+      <div class="rail">
+        <div class="mod u3">
+          <div class="mod-ref">DB-IN8<small>8 IN</small></div>
+          <div class="window">
+            <div class="leds"><i class="led press"></i><i class="led"></i><i class="led"></i><i class="led on"></i><i class="led"></i><i class="led"></i><i class="led"></i><i class="led"></i></div>
+            <div class="statusrow"><i class="led on"></i>BUS <i class="led red on sys"></i>SYS <i class="prog"></i></div>
+          </div>
+          <div class="terminals"><span></span><span></span><span></span></div>
+        </div>
+        <div class="mod u6">
+          <div class="mod-ref">DB-OUT8-L<small>8 × 16 A</small></div>
+          <div class="window">
+            <div class="leds"><i class="led on"></i><i class="led"></i><i class="led on"></i><i class="led"></i><i class="led"></i><i class="led"></i><i class="led on"></i><i class="led"></i></div>
+            <div class="nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+            <div class="statusrow"><i class="led on"></i>BUS <i class="led red on sys"></i>SYS <i class="prog"></i></div>
+          </div>
+          <div class="terminals"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="mod u6">
+          <div class="mod-ref">DB-SHUT4<small>4 × 230 V~</small></div>
+          <div class="window">
+            <div class="leds"><i class="led on"></i><i class="led"></i><i class="led on move"></i><i class="led"></i><i class="led"></i><i class="led on"></i><i class="led"></i><i class="led on"></i></div>
+            <div class="nums"><span>1▲</span><span>1▼</span><span>2▲</span><span>2▼</span><span>3▲</span><span>3▼</span><span>4▲</span><span>4▼</span></div>
+            <div class="statusrow"><i class="led on"></i>BUS <i class="led red on sys"></i>SYS <i class="prog"></i></div>
+          </div>
+          <div class="terminals"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="bus"><i></i><i></i><span>RS485 A/B · 115200 8N1 · <span data-lang="pt">até 251 módulos</span><span data-lang="en">up to 251 modules</span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRINCIPLES -->
+<section id="sistema" class="alt">
+  <div class="wrap">
+    <div class="section-tag"><span data-lang="pt">// 01 — O sistema</span><span data-lang="en">// 01 — The system</span></div>
+    <h2 class="section-title"><span data-lang="pt">Três regras de projeto</span><span data-lang="en">Three design rules</span></h2>
+    <div class="cols3">
+      <div class="cell">
+        <div class="k"><span data-lang="pt">Local</span><span data-lang="en">Local</span></div>
+        <h3><span data-lang="pt">Funciona sem cloud nem servidor</span><span data-lang="en">Works without cloud or server</span></h3>
+        <p data-lang="pt">Botão → luz, botão → estore: as regras ficam guardadas no gateway e executam-se no bus. O Home Assistant serve para configurar, ver e comandar à distância, mas não é necessário para a casa funcionar.</p>
+        <p data-lang="en">Button → light, button → shutter: rules are stored in the gateway and run on the bus. Home Assistant is for configuration, overview and remote control, but the house does not depend on it.</p>
+      </div>
+      <div class="cell">
+        <div class="k"><span data-lang="pt">Aberto</span><span data-lang="en">Open</span></div>
+        <h3><span data-lang="pt">Sem dependência de fabricante</span><span data-lang="en">No manufacturer lock-in</span></h3>
+        <p data-lang="pt">Esquemas e PCB em KiCad (CERN-OHL-S), firmware em C com FreeRTOS (GPLv3) e um protocolo documentado. Qualquer técnico pode reparar, alterar ou fabricar um módulo compatível.</p>
+        <p data-lang="en">Schematics and PCBs in KiCad (CERN-OHL-S), C firmware on FreeRTOS (GPLv3) and a documented protocol. Any technician can repair, modify or build a compatible module.</p>
+      </div>
+      <div class="cell">
+        <div class="k"><span data-lang="pt">Instalação</span><span data-lang="en">Installation</span></div>
+        <h3><span data-lang="pt">Feito para o quadro</span><span data-lang="en">Made for the panel</span></h3>
+        <p data-lang="pt">Caixas para calha DIN, bornes destacáveis de 5,08 mm para alimentação e bus em cadeia, endereço atribuído por software com um botão — sem micro-interruptores nem fios de programação.</p>
+        <p data-lang="en">DIN-rail enclosures, pluggable 5.08 mm terminals for daisy-chained power and bus, address assigned in software with one button — no DIP switches, no programming cables.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section>
+  <div class="wrap">
+    <div class="section-tag"><span data-lang="pt">// 02 — Arquitetura</span><span data-lang="en">// 02 — Architecture</span></div>
+    <h2 class="section-title"><span data-lang="pt">Um bus, um gateway, os módulos</span><span data-lang="en">One bus, one gateway, the modules</span></h2>
+    <div class="arch">
+      <div class="node optional">
+        <div class="k"><span data-lang="pt">Opcional</span><span data-lang="en">Optional</span></div>
+        <h4>Home Assistant</h4>
+        <p data-lang="pt">Integração própria: saídas, entradas e estores aparecem como entidades, atualizadas ao instante.</p>
+        <p data-lang="en">Dedicated integration: outputs, inputs and shutters appear as entities, updated instantly.</p>
+      </div>
+      <div class="link"><i></i><span>WebSocket<br>LAN</span></div>
+      <div class="node">
+        <div class="k">DB-GW</div>
+        <h4>Gateway</h4>
+        <p data-lang="pt">Mestre do bus, regras locais, página web, cópias de segurança.</p>
+        <p data-lang="en">Bus master, local rules, web page, backups.</p>
+      </div>
+      <div class="link bus485"><i></i><span>RS485<br>A · B</span></div>
+      <div class="node">
+        <div class="k"><span data-lang="pt">Módulos</span><span data-lang="en">Modules</span></div>
+        <h4><span data-lang="pt">No quadro</span><span data-lang="en">In the panel</span></h4>
+        <ul>
+          <li><b>0x01</b> DB-OUT8-L</li>
+          <li><b>0x20</b> DB-IN8</li>
+          <li><b>0xA0</b> DB-SHUT4</li>
+        </ul>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="k"><span data-lang="pt">Trama do protocolo DomusBus — documentada e livre de usar</span><span data-lang="en">DomusBus protocol frame — documented and free to use</span></div>
+      <div class="bytes">
+        <div><b>7E</b><small>SOF</small></div>
+        <div><b>DST</b><small><span data-lang="pt">destino</span><span data-lang="en">dest.</span></small></div>
+        <div><b>SRC</b><small><span data-lang="pt">origem</span><span data-lang="en">source</span></small></div>
+        <div><b>CMD</b><small><span data-lang="pt">comando</span><span data-lang="en">command</span></small></div>
+        <div><b>LEN</b><small>0–32</small></div>
+        <div class="w4"><b>PAYLOAD</b><small><span data-lang="pt">dados</span><span data-lang="en">data</span></small></div>
+        <div class="w2"><b>CRC16</b><small>Modbus</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section id="modulos" class="alt">
+  <div class="wrap">
+    <div class="section-tag"><span data-lang="pt">// 03 — Módulos</span><span data-lang="en">// 03 — Modules</span></div>
+    <h2 class="section-title"><span data-lang="pt">A gama</span><span data-lang="en">The range</span></h2>
+    <div class="mods">
+      <article class="card">
+        <div class="pic"><img src="img/db-out8-l.png" alt="DB-OUT8-L board, 3D render" loading="lazy" /><span class="badge">r1.0</span></div>
+        <div class="body">
+          <div class="ref">DB-OUT8-L · module_type 0x01</div>
+          <h3><span data-lang="pt">8 saídas a relé</span><span data-lang="en">8 relay outputs</span></h3>
+          <p data-lang="pt">Relés biestáveis: mantêm o estado sem consumo e sem energia. Dois grupos de quatro saídas com comum, para iluminação e cargas até 16 A.</p>
+          <p data-lang="en">Latching relays: they hold their state with no consumption and no power. Two groups of four outputs with a shared common, for lighting and loads up to 16 A.</p>
+          <div class="specs">
+            <div><small><span data-lang="pt">Saídas</span><span data-lang="en">Outputs</span></small><span>8 × 16 A</span></div>
+            <div><small><span data-lang="pt">Relé</span><span data-lang="en">Relay</span></small><span>Omron G5RL-K1</span></div>
+            <div><small><span data-lang="pt">Caixa</span><span data-lang="en">Enclosure</span></small><span>6 DIN</span></div>
+            <div><small><span data-lang="pt">Painel</span><span data-lang="en">Panel</span></small><span>DB-TOP6</span></div>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="pic"><img src="img/db-in8.png" alt="DB-IN8 board, 3D render" loading="lazy" /><span class="badge">r1.0</span></div>
+        <div class="body">
+          <div class="ref">DB-IN8 · module_type 0x20</div>
+          <h3><span data-lang="pt">8 entradas</span><span data-lang="en">8 inputs</span></h3>
+          <p data-lang="pt">Botões, interruptores e contactos de porta. Cada entrada distingue pressão, largar e pressão longa, com filtro configurável e contador. Saída de 5 V protegida para sensores.</p>
+          <p data-lang="en">Push buttons, switches and door contacts. Each input reports press, release and long press, with configurable debounce and a counter. Protected 5 V output for sensors.</p>
+          <div class="specs">
+            <div><small><span data-lang="pt">Entradas</span><span data-lang="en">Inputs</span></small><span>8 <span data-lang="pt">contacto seco</span><span data-lang="en">dry contact</span></span></div>
+            <div><small><span data-lang="pt">Eventos</span><span data-lang="en">Events</span></small><span>on · off · long</span></div>
+            <div><small><span data-lang="pt">Caixa</span><span data-lang="en">Enclosure</span></small><span>3 DIN</span></div>
+            <div><small><span data-lang="pt">Painel</span><span data-lang="en">Panel</span></small><span>DB-TOP3</span></div>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="pic"><img src="img/db-shut4.png" alt="DB-SHUT4 board, 3D render" loading="lazy" /><span class="badge">r1.0</span></div>
+        <div class="body">
+          <div class="ref">DB-SHUT4 · module_type 0xA0</div>
+          <h3><span data-lang="pt">4 estores</span><span data-lang="en">4 shutters</span></h3>
+          <p data-lang="pt">Relés interbloqueados: o motor nunca recebe subir e descer ao mesmo tempo. Posição em percentagem, ir para uma posição, comando de um ou dois botões.</p>
+          <p data-lang="en">Interlocked relays: the motor never gets up and down at the same time. Position in percent, go to a position, one- or two-button control.</p>
+          <div class="specs">
+            <div><small><span data-lang="pt">Motores</span><span data-lang="en">Motors</span></small><span>4 × 230 V~</span></div>
+            <div><small><span data-lang="pt">Posição</span><span data-lang="en">Position</span></small><span>0–100 %</span></div>
+            <div><small><span data-lang="pt">Caixa</span><span data-lang="en">Enclosure</span></small><span>6 DIN</span></div>
+            <div><small><span data-lang="pt">Painel</span><span data-lang="en">Panel</span></small><span>DB-TOP6</span></div>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="pic"><img src="img/db-top6.png" alt="DB-TOP6 front panel, 3D render" loading="lazy" /><span class="badge">r1.0</span></div>
+        <div class="body">
+          <div class="ref">DB-TOP6 · DB-TOP3</div>
+          <h3><span data-lang="pt">Painéis frontais</span><span data-lang="en">Front panels</span></h3>
+          <p data-lang="pt">Um LED por canal, SYS (o módulo está a correr) e BUS (emparelhado e em comunicação), e o botão PROG para emparelhar com o gateway. Comuns a vários módulos.</p>
+          <p data-lang="en">One LED per channel, SYS (the module is running) and BUS (paired and talking), and the PROG button to pair with the gateway. Shared by several modules.</p>
+          <div class="specs">
+            <div><small>LEDs</small><span>8 + SYS + BUS</span></div>
+            <div><small><span data-lang="pt">Botão</span><span data-lang="en">Button</span></small><span>PROG</span></div>
+            <div><small><span data-lang="pt">Ligação</span><span data-lang="en">Link</span></small><span>I2C · Micro-MaTch</span></div>
+            <div><small><span data-lang="pt">Largura</span><span data-lang="en">Width</span></small><span>6 / 3 DIN</span></div>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="common">
+      <div><small><span data-lang="pt">Todos os módulos</span><span data-lang="en">Every module</span></small><span>STM32G030 · FreeRTOS</span></div>
+      <div><small><span data-lang="pt">Alimentação</span><span data-lang="en">Supply</span></small><span>12 V DC</span></div>
+      <div><small>Bus</small><span>RS485 · <span data-lang="pt">terminação por jumper</span><span data-lang="en">jumper termination</span></span></div>
+      <div><small><span data-lang="pt">Estado</span><span data-lang="en">State</span></small><span><span data-lang="pt">guardado em flash</span><span data-lang="en">kept in flash</span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SHUTTERS -->
+<section id="estores">
+  <div class="wrap">
+    <div class="section-tag"><span data-lang="pt">// 04 — Estores</span><span data-lang="en">// 04 — Shutters</span></div>
+    <h2 class="section-title"><span data-lang="pt">Seguro por construção</span><span data-lang="en">Safe by construction</span></h2>
+    <div class="split">
+      <div>
+        <div class="wiring">
+          <svg viewBox="0 0 420 210" role="img" aria-label="Wiring of one shutter: phase L through the power relay to the changeover direction relay, which feeds either the UP or the DOWN wire of the motor">
+            <g font-family="Share Tech Mono, monospace" font-size="12" fill="#c8d8e8">
+              <text x="6" y="108">L</text>
+              <line x1="22" y1="104" x2="78" y2="104" stroke="#1aa8c4" stroke-width="2"/>
+              <rect x="78" y="74" width="96" height="60" fill="#0b1117" stroke="#1aa8c4"/>
+              <text x="88" y="92" fill="#1aa8c4">K1</text>
+              <text x="88" y="106" font-size="10" fill="#6b8396">POWER · NO</text>
+              <line x1="96" y1="126" x2="150" y2="114" stroke="#c8d8e8" stroke-width="2"/>
+              <line x1="174" y1="104" x2="226" y2="104" stroke="#1aa8c4" stroke-width="2"/>
+              <rect x="226" y="54" width="104" height="100" fill="#0b1117" stroke="#1aa8c4"/>
+              <text x="236" y="76" fill="#1aa8c4">K2</text>
+              <text x="236" y="92" font-size="10" fill="#6b8396">DIRECTION</text>
+              <line x1="248" y1="112" x2="300" y2="84" stroke="#c8d8e8" stroke-width="2"/>
+              <circle cx="304" cy="82" r="3" fill="#c8d8e8"/>
+              <circle cx="304" cy="132" r="3" fill="#c8d8e8"/>
+              <line x1="330" y1="82" x2="382" y2="82" stroke="#ff7a00" stroke-width="2"/>
+              <line x1="330" y1="132" x2="382" y2="132" stroke="#ff7a00" stroke-width="2"/>
+              <text x="388" y="86">▲</text>
+              <text x="388" y="136">▼</text>
+              <text x="78" y="160" font-size="10" fill="#6b8396">t₀: K2 → 50 ms → K1</text>
+              <text x="78" y="178" font-size="10" fill="#6b8396">stop: K1 off → 100 ms → K2 off</text>
+              <text x="78" y="196" font-size="10" fill="#6b8396">reverse: ≥ 600 ms pause</text>
+            </g>
+          </svg>
+          <div class="cap"><span data-lang="pt">Por estore: relé de potência + relé inversor</span><span data-lang="en">Per shutter: power relay + changeover relay</span></div>
+        </div>
+        <p class="lead" data-lang="pt">A fase passa primeiro pelo relé de potência e só depois pelo relé de sentido, que a envia para <strong>subir ou descer</strong>. Mesmo com uma falha de software, as duas fases do motor nunca ficam ligadas ao mesmo tempo, e o relé de sentido nunca comuta com corrente.</p>
+        <p class="lead" data-lang="en">The phase goes through the power relay first and then through the direction relay, which sends it to <strong>up or down</strong>. Even with a software fault, the motor never gets both directions at once, and the direction relay never switches under load.</p>
+      </div>
+      <div>
+        <h3 class="section-title" style="font-size:1.7rem"><span data-lang="pt">Aprende os tempos sozinho</span><span data-lang="en">Learns its own timing</span></h3>
+        <ol class="steps" data-lang="pt">
+          <li><b>Aprender</b> na página do gateway ou no Home Assistant: o estore começa a abrir.</li>
+          <li>Quando estiver todo aberto, carrega no <b>botão do estore</b>. Ele fecha e o módulo cronometra.</li>
+          <li>Todo fechado: carrega outra vez. Ele abre e o módulo cronometra.</li>
+          <li>Todo aberto: última pressão. Os tempos ficam guardados no módulo e a posição passa a 100 %.</li>
+        </ol>
+        <ol class="steps" data-lang="en">
+          <li><b>Learn</b> from the gateway page or Home Assistant: the shutter starts opening.</li>
+          <li>When it is fully open, press the <b>shutter's button</b>. It closes while the module times it.</li>
+          <li>Fully closed: press again. It opens while the module times it.</li>
+          <li>Fully open: last press. The times are stored in the module and the position becomes 100 %.</li>
+        </ol>
+        <div class="modes">
+          <div>
+            <h4><span data-lang="pt">Um botão</span><span data-lang="en">One button</span></h4>
+            <p class="seq">▲ → ■ → ▼ → ■</p>
+            <p data-lang="pt">Cada pressão avança no ciclo.</p>
+            <p data-lang="en">Each press steps through the cycle.</p>
+          </div>
+          <div>
+            <h4><span data-lang="pt">Dois botões</span><span data-lang="en">Two buttons</span></h4>
+            <p class="seq">▲ / ▼ · ■</p>
+            <p data-lang="pt">Vai até ao fim; nova pressão para.</p>
+            <p data-lang="en">Runs to the end; another press stops it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GATEWAY -->
+<section id="gateway" class="alt">
+  <div class="wrap">
+    <div class="section-tag">// 05 — Gateway</div>
+    <h2 class="section-title"><span data-lang="pt">Tudo configurado no browser</span><span data-lang="en">Everything set up in the browser</span></h2>
+    <div class="split">
+      <div class="shot"><img src="img/gateway-web.png" alt="Gateway web page showing a shutter module, an input module and an output module" loading="lazy" /></div>
+      <ul class="feat">
+        <li>
+          <h4><span data-lang="pt">Página web própria</span><span data-lang="en">Built-in web page</span></h4>
+          <p data-lang="pt">Estado de todos os módulos em tempo real, configuração de cada canal, comando de saídas e estores. Funciona na rede local, também no telemóvel.</p>
+          <p data-lang="en">Live state of every module, per-channel configuration, control of outputs and shutters. Runs on the local network, phones included.</p>
+        </li>
+        <li>
+          <h4><span data-lang="pt">Regras locais</span><span data-lang="en">Local rules</span></h4>
+          <p data-lang="pt">"Quando a entrada 2 é pressionada, alterna o estore 1 e a luz 3." Guardadas e executadas no gateway.</p>
+          <p data-lang="en">"When input 2 is pressed, toggle shutter 1 and light 3." Stored and run in the gateway.</p>
+        </li>
+        <li>
+          <h4><span data-lang="pt">Cópia de segurança</span><span data-lang="en">Backup</span></h4>
+          <p data-lang="pt">Um ficheiro com módulos, configuração e regras. Se o gateway avariar, importa-se num novo e a instalação volta como estava.</p>
+          <p data-lang="en">One file with modules, configuration and rules. If the gateway fails, import it into a new one and the installation is back as it was.</p>
+        </li>
+        <li>
+          <h4><span data-lang="pt">Emparelhar com um botão</span><span data-lang="en">One-button pairing</span></h4>
+          <p data-lang="pt">Módulo novo no bus: "Comissionar" e recebe um endereço. Sem micro-interruptores.</p>
+          <p data-lang="en">New module on the bus: "Commission" and it gets an address. No DIP switches.</p>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- OPEN SOURCE -->
+<section id="aberto">
+  <div class="wrap">
+    <div class="section-tag"><span data-lang="pt">// 06 — Código aberto</span><span data-lang="en">// 06 — Open source</span></div>
+    <h2 class="section-title"><span data-lang="pt">Tudo publicado, tudo seu</span><span data-lang="en">All published, all yours</span></h2>
+    <p class="lead" data-lang="pt">Cada parte do sistema tem o seu projeto. Os repositórios vão ser publicados com a primeira série.</p>
+    <p class="lead" data-lang="en">Each part of the system has its own project. The repositories will be published with the first batch.</p>
+    <div class="table">
+      <table>
+        <thead><tr>
+          <th><span data-lang="pt">Projeto</span><span data-lang="en">Project</span></th>
+          <th><span data-lang="pt">Conteúdo</span><span data-lang="en">Contents</span></th>
+          <th><span data-lang="pt">Licença</span><span data-lang="en">Licence</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="mono">DomusBus-OUT8-L · IN8 · SHUT4</td><td><span data-lang="pt">Esquema e PCB (KiCad), firmware, protocolo</span><span data-lang="en">Schematic and PCB (KiCad), firmware, protocol</span></td><td class="mono">CERN-OHL-S · GPLv3</td></tr>
+          <tr><td class="mono">DomusBus-TOP</td><td><span data-lang="pt">Painéis frontais DB-TOP6 e DB-TOP3</span><span data-lang="en">DB-TOP6 and DB-TOP3 front panels</span></td><td class="mono">CERN-OHL-S</td></tr>
+          <tr><td class="mono">DomusBus-GW</td><td><span data-lang="pt">Software do gateway, página web, simulador</span><span data-lang="en">Gateway software, web page, simulator</span></td><td class="mono">GPLv3</td></tr>
+          <tr><td class="mono">DomusBus-HomeAssistant</td><td><span data-lang="pt">Integração para o Home Assistant</span><span data-lang="en">Home Assistant integration</span></td><td class="mono">GPLv3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="alt">
+  <div class="wrap contact">
+    <div>
+      <h2 class="section-title" style="font-size:clamp(1.8rem,3.6vw,2.8rem)"><span data-lang="pt">Interessado no DomusBus?</span><span data-lang="en">Interested in DomusBus?</span></h2>
+      <p class="lead" data-lang="pt">Para instaladores, integradores e quem quer domótica que não depende de ninguém. Fale connosco sobre a primeira série.</p>
+      <p class="lead" data-lang="en">For installers, integrators and anyone who wants home automation that depends on no one. Talk to us about the first batch.</p>
+    </div>
+    <a class="btn primary" href="/#contato"><span data-lang="pt">Contactar a Microsystems</span><span data-lang="en">Contact Microsystems</span></a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a href="/"><img src="img/microsystems.png" alt="Microsystems" /></a>
+    <p>© 2026 Microsystems · DomusBus · <span data-lang="pt">Desenhado em Portugal</span><span data-lang="en">Designed in Portugal</span></p>
+    <p><a href="/">microsystems.pt</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var titles = {
+    pt: 'DomusBus — Domótica aberta para o quadro elétrico',
+    en: 'DomusBus — Open home automation for the electrical panel'
+  };
+  function setLang(lang) {
+    if (!titles[lang]) lang = 'pt';
+    document.body.className = 'lang-' + lang;
+    document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en';
+    document.querySelectorAll('.lang-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-set-lang') === lang);
+    });
+    document.getElementById('page-title').textContent = titles[lang];
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+  }
+  document.querySelectorAll('.lang-btn').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-set-lang')); });
+  });
+  var saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  setLang(saved || 'pt');
+})();
+</script>
+</body>
+</html>
