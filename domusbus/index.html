@@ -391,8 +391,8 @@ footer a { color: var(--muted); }
       <div class="cell">
         <div class="k"><span data-lang="pt">Local</span><span data-lang="en">Local</span></div>
         <h3><span data-lang="pt">Funciona sem cloud nem servidor</span><span data-lang="en">Works without cloud or server</span></h3>
-        <p data-lang="pt">Botão → luz, botão → estore: as regras ficam guardadas no gateway e executam-se no bus. O Home Assistant serve para configurar, ver e comandar à distância, mas não é necessário para a casa funcionar.</p>
-        <p data-lang="en">Button → light, button → shutter: rules are stored in the gateway and run on the bus. Home Assistant is for configuration, overview and remote control, but the house does not depend on it.</p>
+        <p data-lang="pt">Botão → luz, botão → estore: as regras ficam guardadas no gateway e executam-se no bus. Um sistema de domótica ou uma app servem para visualizar e comandar à distância, mas a casa não depende deles.</p>
+        <p data-lang="en">Button → light, button → shutter: rules are stored in the gateway and run on the bus. A home automation system or an app is for overview and remote control, but the house does not depend on it.</p>
       </div>
       <div class="cell">
         <div class="k"><span data-lang="pt">Aberto</span><span data-lang="en">Open</span></div>
@@ -418,11 +418,11 @@ footer a { color: var(--muted); }
     <div class="arch">
       <div class="node optional">
         <div class="k"><span data-lang="pt">Opcional</span><span data-lang="en">Optional</span></div>
-        <h4>Home Assistant</h4>
-        <p data-lang="pt">Integração própria: saídas, entradas e estores aparecem como entidades, atualizadas ao instante.</p>
-        <p data-lang="en">Dedicated integration: outputs, inputs and shutters appear as entities, updated instantly.</p>
+        <h4><span data-lang="pt">Domótica e apps</span><span data-lang="en">Automation systems &amp; apps</span></h4>
+        <p data-lang="pt">Qualquer sistema que fale a API aberta do gateway. Integração para o Home Assistant já disponível; outros sistemas, scripts ou apps próprias usam a mesma API.</p>
+        <p data-lang="en">Any system that speaks the gateway's open API. A Home Assistant integration is ready; other systems, scripts or custom apps use the same API.</p>
       </div>
-      <div class="link"><i></i><span>WebSocket<br>LAN</span></div>
+      <div class="link"><i></i><span>API REST<br>WebSocket</span></div>
       <div class="node">
         <div class="k">DB-GW</div>
         <h4>Gateway</h4>
@@ -571,13 +571,13 @@ footer a { color: var(--muted); }
       <div>
         <h3 class="section-title" style="font-size:1.7rem"><span data-lang="pt">Aprende os tempos sozinho</span><span data-lang="en">Learns its own timing</span></h3>
         <ol class="steps" data-lang="pt">
-          <li><b>Aprender</b> na página do gateway ou no Home Assistant: o estore começa a abrir.</li>
+          <li><b>Aprender</b> na página do gateway (ou pela API): o estore começa a abrir.</li>
           <li>Quando estiver todo aberto, carrega no <b>botão do estore</b>. Ele fecha e o módulo cronometra.</li>
           <li>Todo fechado: carrega outra vez. Ele abre e o módulo cronometra.</li>
           <li>Todo aberto: última pressão. Os tempos ficam guardados no módulo e a posição passa a 100 %.</li>
         </ol>
         <ol class="steps" data-lang="en">
-          <li><b>Learn</b> from the gateway page or Home Assistant: the shutter starts opening.</li>
+          <li><b>Learn</b> from the gateway page (or through the API): the shutter starts opening.</li>
           <li>When it is fully open, press the <b>shutter's button</b>. It closes while the module times it.</li>
           <li>Fully closed: press again. It opens while the module times it.</li>
           <li>Fully open: last press. The times are stored in the module and the position becomes 100 %.</li>
@@ -620,6 +620,11 @@ footer a { color: var(--muted); }
           <p data-lang="en">"When input 2 is pressed, toggle shutter 1 and light 3." Stored and run in the gateway.</p>
         </li>
         <li>
+          <h4><span data-lang="pt">API aberta</span><span data-lang="en">Open API</span></h4>
+          <p data-lang="pt">REST e WebSocket documentados: estado ao vivo, comandos, regras e configuração. A base para ligar o DomusBus a qualquer sistema de domótica ou app.</p>
+          <p data-lang="en">Documented REST and WebSocket: live state, commands, rules and configuration. The basis for connecting DomusBus to any home automation system or app.</p>
+        </li>
+        <li>
           <h4><span data-lang="pt">Cópia de segurança</span><span data-lang="en">Backup</span></h4>
           <p data-lang="pt">Um ficheiro com módulos, configuração e regras. Se o gateway avariar, importa-se num novo e a instalação volta como estava.</p>
           <p data-lang="en">One file with modules, configuration and rules. If the gateway fails, import it into a new one and the installation is back as it was.</p>
@@ -651,8 +656,8 @@ footer a { color: var(--muted); }
         <tbody>
           <tr><td class="mono">DomusBus-OUT8-L · IN8 · SHUT4</td><td><span data-lang="pt">Esquema e PCB (KiCad), firmware, protocolo</span><span data-lang="en">Schematic and PCB (KiCad), firmware, protocol</span></td><td class="mono">CERN-OHL-S · GPLv3</td></tr>
           <tr><td class="mono">DomusBus-TOP</td><td><span data-lang="pt">Painéis frontais DB-TOP6 e DB-TOP3</span><span data-lang="en">DB-TOP6 and DB-TOP3 front panels</span></td><td class="mono">CERN-OHL-S</td></tr>
-          <tr><td class="mono">DomusBus-GW</td><td><span data-lang="pt">Software do gateway, página web, simulador</span><span data-lang="en">Gateway software, web page, simulator</span></td><td class="mono">GPLv3</td></tr>
-          <tr><td class="mono">DomusBus-HomeAssistant</td><td><span data-lang="pt">Integração para o Home Assistant</span><span data-lang="en">Home Assistant integration</span></td><td class="mono">GPLv3</td></tr>
+          <tr><td class="mono">DomusBus-GW</td><td><span data-lang="pt">Software do gateway, API aberta documentada, página web, simulador</span><span data-lang="en">Gateway software, documented open API, web page, simulator</span></td><td class="mono">GPLv3</td></tr>
+          <tr><td class="mono">DomusBus-HomeAssistant</td><td><span data-lang="pt">Integração para o Home Assistant (exemplo de cliente da API)</span><span data-lang="en">Home Assistant integration (an example API client)</span></td><td class="mono">GPLv3</td></tr>
         </tbody>
       </table>
     </div>
