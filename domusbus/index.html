@@ -1263,7 +1263,8 @@ curl -X POST http://gateway:8124/api/modules/2/command \
     b.addEventListener('click', function () { setLang(b.getAttribute('data-set-lang')); });
   });
   var saved = null;
-  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  try { saved = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  if (!saved) { try { saved = localStorage.getItem('lang'); } catch (e) {} }
   setLang(saved || 'pt');
 })();
 
