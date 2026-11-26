@@ -245,6 +245,36 @@ dialog.om::backdrop { background: rgba(0,0,0,.6); }
 .apilist li { background: var(--bg3); padding: 12px 16px; font-size: 0.9rem; color: var(--muted); }
 .apilist li code { font-family: var(--mono); color: var(--accent); font-size: 0.8rem; }
 
+/* ---------- installers ---------- */
+.dia { background: var(--bg3); border: 1px solid var(--line); padding: 16px; min-width: 0; }
+.dia svg { width: 100%; height: auto; display: block; }
+.dia h4 { font-family: var(--head); font-weight: 700; text-transform: uppercase; font-size: 1.1rem; color: var(--bright); margin-bottom: 8px; }
+.dia p { color: var(--muted); font-size: 0.84rem; font-weight: 300; margin-top: 8px; }
+.dias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; margin-top: 2px; }
+.dia.wide { margin-top: 40px; }
+svg .t { fill: #c8d8e8; font-family: 'Share Tech Mono', monospace; font-size: 12px; }
+svg .tm { fill: #6b8396; font-family: 'Share Tech Mono', monospace; font-size: 10.5px; }
+svg .ta { fill: #1aa8c4; font-family: 'Share Tech Mono', monospace; font-size: 12px; }
+svg .bx { fill: #0b1117; stroke: #1aa8c4; stroke-width: 1.2; }
+svg .bx2 { fill: #0b1117; stroke: #2a4050; stroke-width: 1.2; }
+svg .mod { fill: #e9edf0; }
+svg .modt { fill: #1d2730; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; }
+svg .w-l { stroke: #ff7a00; stroke-width: 2.2; fill: none; }
+svg .w-n { stroke: #5b8bb0; stroke-width: 2.2; fill: none; }
+svg .w-pe { stroke: #39ff14; stroke-width: 2.2; fill: none; stroke-dasharray: 6 4; }
+svg .w-s { stroke: #1aa8c4; stroke-width: 1.6; fill: none; }
+svg .w-0 { stroke: #8aa0b2; stroke-width: 1.6; fill: none; }
+svg .w-12 { stroke: #ff4444; stroke-width: 2; fill: none; }
+svg .w-a { stroke: #1aa8c4; stroke-width: 2; fill: none; }
+svg .w-b { stroke: #ddeaf6; stroke-width: 2; fill: none; }
+svg .dot { fill: #c8d8e8; }
+.rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; margin-top: 40px; }
+.rules div { background: var(--bg3); padding: 18px 20px; }
+.rules h4 { font-family: var(--head); font-weight: 700; text-transform: uppercase; font-size: 1.1rem; color: var(--bright); }
+.rules p { color: var(--muted); font-size: 0.88rem; font-weight: 300; margin-top: 4px; }
+.cables td:first-child { color: var(--bright); }
+@media (max-width: 720px) { .dias, .rules { grid-template-columns: minmax(0, 1fr); } }
+
 /* ---------- principles ---------- */
 .cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 48px; background: var(--line); border: 1px solid var(--line); }
 .cell { background: var(--bg2); padding: 30px 26px; }
@@ -374,6 +404,7 @@ footer a { color: var(--muted); }
     <li><a href="#modulos"><span data-lang="pt">Módulos</span><span data-lang="en">Modules</span></a></li>
     <li><a href="#estores"><span data-lang="pt">Estores</span><span data-lang="en">Shutters</span></a></li>
     <li><a href="#gateway">Gateway</a></li>
+    <li><a href="#instalacao"><span data-lang="pt">Instalação</span><span data-lang="en">Installation</span></a></li>
     <li><a href="#api">API</a></li>
     <li><a href="#aberto"><span data-lang="pt">Código aberto</span><span data-lang="en">Open source</span></a></li>
   </ul>
@@ -560,8 +591,8 @@ footer a { color: var(--muted); }
             <div><small><span data-lang="pt">Módulos</span><span data-lang="en">Modules</span></small><span><span data-lang="pt">até</span><span data-lang="en">up to</span> 251</span></div>
           </div>
           <div class="order">
-            <div class="price">309 €<small><span data-lang="pt">preço previsto · IVA incluído</span><span data-lang="en">expected price · VAT included</span></small></div>
-            <button class="btn-order" data-ref="DB-GW" data-price="309" data-name-pt="Gateway" data-name-en="Gateway"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
+            <div class="price">229 €<small><span data-lang="pt">preço de lançamento · IVA incluído</span><span data-lang="en">launch price · VAT included</span></small></div>
+            <button class="btn-order" data-ref="DB-GW" data-price="229" data-name-pt="Gateway" data-name-en="Gateway"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
           </div>
         </div>
       </article>
@@ -579,8 +610,8 @@ footer a { color: var(--muted); }
             <div><small><span data-lang="pt">Painel</span><span data-lang="en">Panel</span></small><span>DB-TOP6</span></div>
           </div>
           <div class="order">
-            <div class="price">239 €<small><span data-lang="pt">preço previsto · IVA incluído</span><span data-lang="en">expected price · VAT included</span></small></div>
-            <button class="btn-order" data-ref="DB-OUT8-L" data-price="239" data-name-pt="8 saídas a relé" data-name-en="8 relay outputs"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
+            <div class="price">159 €<small><span data-lang="pt">preço de lançamento · IVA incluído</span><span data-lang="en">launch price · VAT included</span></small></div>
+            <button class="btn-order" data-ref="DB-OUT8-L" data-price="159" data-name-pt="8 saídas a relé" data-name-en="8 relay outputs"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
           </div>
         </div>
       </article>
@@ -598,8 +629,8 @@ footer a { color: var(--muted); }
             <div><small><span data-lang="pt">Painel</span><span data-lang="en">Panel</span></small><span>DB-TOP3</span></div>
           </div>
           <div class="order">
-            <div class="price">139 €<small><span data-lang="pt">preço previsto · IVA incluído</span><span data-lang="en">expected price · VAT included</span></small></div>
-            <button class="btn-order" data-ref="DB-IN8" data-price="139" data-name-pt="8 entradas" data-name-en="8 inputs"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
+            <div class="price">89 €<small><span data-lang="pt">preço de lançamento · IVA incluído</span><span data-lang="en">launch price · VAT included</span></small></div>
+            <button class="btn-order" data-ref="DB-IN8" data-price="89" data-name-pt="8 entradas" data-name-en="8 inputs"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
           </div>
         </div>
       </article>
@@ -617,8 +648,8 @@ footer a { color: var(--muted); }
             <div><small><span data-lang="pt">Painel</span><span data-lang="en">Panel</span></small><span>DB-TOP6</span></div>
           </div>
           <div class="order">
-            <div class="price">159 €<small><span data-lang="pt">preço previsto · IVA incluído</span><span data-lang="en">expected price · VAT included</span></small></div>
-            <button class="btn-order" data-ref="DB-SHUT4" data-price="159" data-name-pt="4 estores" data-name-en="4 shutters"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
+            <div class="price">99 €<small><span data-lang="pt">preço de lançamento · IVA incluído</span><span data-lang="en">launch price · VAT included</span></small></div>
+            <button class="btn-order" data-ref="DB-SHUT4" data-price="99" data-name-pt="4 estores" data-name-en="4 shutters"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
           </div>
         </div>
       </article>
@@ -647,8 +678,8 @@ footer a { color: var(--muted); }
         <p data-lang="en">DB-GW, DB-IN8, DB-OUT8-L and DB-SHUT4 with their front panels: 8 buttons, 8 circuits and 4 shutters ready to set up in the browser.</p>
       </div>
       <div class="order" style="border:0;margin:0;padding:0">
-        <div class="price"><span class="was">846 €</span> 779 €<small><span data-lang="pt">preço previsto · IVA incluído</span><span data-lang="en">expected price · VAT included</span></small></div>
-        <button class="btn-order" data-ref="DB-KIT" data-price="779" data-name-pt="Kit de arranque DomusBus" data-name-en="DomusBus starter kit"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
+        <div class="price"><span class="was">576 €</span> 529 €<small><span data-lang="pt">preço de lançamento · IVA incluído</span><span data-lang="en">launch price · VAT included</span></small></div>
+        <button class="btn-order" data-ref="DB-KIT" data-price="529" data-name-pt="Kit de arranque DomusBus" data-name-en="DomusBus starter kit"><span data-lang="pt">Reservar</span><span data-lang="en">Reserve</span></button>
       </div>
     </div>
     <p class="buy-note" data-lang="pt">Pré-reserva sem pagamento: confirmamos por email o preço final e o prazo da primeira série antes de qualquer pagamento. Fonte de alimentação 12 V DC para calha DIN não incluída.</p>
@@ -770,10 +801,212 @@ footer a { color: var(--muted); }
   </div>
 </section>
 
-<!-- API -->
-<section id="api">
+<!-- INSTALLERS -->
+<section id="instalacao">
   <div class="wrap">
-    <div class="section-tag"><span data-lang="pt">// 06 — API aberta</span><span data-lang="en">// 06 — Open API</span></div>
+    <div class="section-tag"><span data-lang="pt">// 06 — Para instaladores</span><span data-lang="en">// 06 — For installers</span></div>
+    <h2 class="section-title"><span data-lang="pt">Todos os botões vão ao quadro</span><span data-lang="en">Every button goes to the panel</span></h2>
+    <p class="lead" data-lang="pt">Cada botão ou interruptor liga em estrela ao DB-IN8 no quadro, com <strong>cabo de sinal fino</strong>: os contactos são de muito baixa tensão (5 V) e só passam alguns miliamperes, por isso não é preciso cabo de 1,5 mm². Os 230 V ficam só no quadro e nos circuitos de iluminação e motores. Pode usar botões de pressão de qualquer marca e gama de aparelhagem.</p>
+    <p class="lead" data-lang="en">Each button or switch is wired in a star to the DB-IN8 in the panel with <strong>thin signal cable</strong>: the contacts are extra-low voltage (5 V) and carry only a few milliamps, so 1.5 mm² cable is not needed. 230 V stays in the panel and in the lighting and motor circuits. Push buttons of any brand and range can be used.</p>
+
+    <div class="dia wide">
+      <svg viewBox="0 0 760 300" role="img" aria-label="Topology: wall boxes with buttons wired in a star to the input module in the panel; the panel holds the power supply, gateway, input, output and shutter modules on two DIN rails, linked by the RS485 bus; outputs feed lights and motors at 230 V; the gateway connects to the local network">
+        <!-- wall boxes -->
+        <g>
+          <rect class="bx2" x="16" y="26" width="128" height="62" rx="4"/>
+          <rect x="34" y="44" width="26" height="26" rx="3" fill="#1d2a35" stroke="#6b8396"/>
+          <rect x="70" y="44" width="26" height="26" rx="3" fill="#1d2a35" stroke="#6b8396"/>
+          <text class="tm" x="24" y="102"><tspan data-lang="pt">caixa 1 · 2 botões</tspan><tspan data-lang="en">box 1 · 2 buttons</tspan></text>
+          <rect class="bx2" x="16" y="122" width="128" height="62" rx="4"/>
+          <rect x="30" y="140" width="26" height="26" rx="3" fill="#1d2a35" stroke="#6b8396"/>
+          <rect x="66" y="140" width="26" height="26" rx="3" fill="#1d2a35" stroke="#6b8396"/>
+          <rect x="102" y="140" width="26" height="26" rx="3" fill="#1d2a35" stroke="#6b8396"/>
+          <text class="tm" x="24" y="198"><tspan data-lang="pt">caixa 2 · 3 botões</tspan><tspan data-lang="en">box 2 · 3 buttons</tspan></text>
+          <rect class="bx2" x="16" y="218" width="128" height="50" rx="4"/>
+          <rect x="34" y="230" width="26" height="26" rx="3" fill="#1d2a35" stroke="#6b8396"/>
+          <text class="tm" x="70" y="247"><tspan data-lang="pt">contacto</tspan><tspan data-lang="en">contact</tspan></text>
+          <text class="tm" x="24" y="284"><tspan data-lang="pt">janela / porta</tspan><tspan data-lang="en">window / door</tspan></text>
+        </g>
+        <!-- star cables -->
+        <path class="w-s" d="M144 57 C 210 57, 220 92, 300 92"/>
+        <path class="w-s" d="M144 153 C 210 153, 220 100, 300 100"/>
+        <path class="w-s" d="M144 243 C 220 243, 220 108, 300 108"/>
+        <text class="ta" x="150" y="16"><tspan data-lang="pt">cabo de sinal fino, em estrela</tspan><tspan data-lang="en">thin signal cable, star wiring</tspan></text>
+        <!-- panel -->
+        <rect class="bx" x="262" y="20" width="300" height="250" rx="4"/>
+        <text class="ta" x="274" y="40"><tspan data-lang="pt">QUADRO</tspan><tspan data-lang="en">PANEL</tspan></text>
+        <rect x="262" y="88" width="300" height="12" fill="#8b969f" opacity=".55"/>
+        <rect x="262" y="178" width="300" height="12" fill="#8b969f" opacity=".55"/>
+        <rect class="mod" x="276" y="58" width="34" height="72" rx="2"/><text class="modt" x="281" y="74">12V</text>
+        <rect class="mod" x="314" y="58" width="68" height="72" rx="2"/><text class="modt" x="320" y="74">DB-GW</text>
+        <rect class="mod" x="386" y="58" width="52" height="72" rx="2"/><text class="modt" x="391" y="74">DB-IN8</text>
+        <rect class="mod" x="276" y="148" width="132" height="72" rx="2"/><text class="modt" x="282" y="164">DB-OUT8-L</text>
+        <rect class="mod" x="412" y="148" width="132" height="72" rx="2"/><text class="modt" x="418" y="164">DB-SHUT4</text>
+        <path class="w-a" d="M348 132 V 140 H 520 V 146"/>
+        <path class="w-a" d="M412 132 V 140"/>
+        <path class="w-a" d="M342 222 V 240 H 478 V 222"/>
+        <text class="tm" x="430" y="256">RS485 · 12 V</text>
+        <!-- bus link between rails -->
+        <path class="w-a" d="M520 146 V 140"/>
+        <!-- loads -->
+        <path class="w-l" d="M300 222 V 262 H 600 V 150"/>
+        <circle cx="600" cy="136" r="14" fill="none" stroke="#ff7a00" stroke-width="2"/>
+        <path d="M590 126 L610 146 M610 126 L590 146" stroke="#ff7a00" stroke-width="1.6"/>
+        <path class="w-l" d="M544 206 H 680 V 160"/>
+        <circle cx="680" cy="144" r="16" fill="none" stroke="#ff7a00" stroke-width="2"/>
+        <text class="t" x="674" y="149">M</text>
+        <text class="tm" x="604" y="252">230 V~ · 1,5 mm²</text>
+        <!-- network -->
+        <path class="w-s" d="M348 58 V 10 H 640 V 40" stroke-dasharray="4 3"/>
+        <rect class="bx2" x="600" y="40" width="80" height="34" rx="4"/>
+        <text class="tm" x="612" y="61">LAN · app</text>
+      </svg>
+      <p data-lang="pt">Topologia: botões em estrela até ao quadro; módulos ligados entre si pelo bus RS485 e pela alimentação de 12 V; cargas de 230 V a partir das saídas; gateway na rede local para a página web, a API e os sistemas de domótica.</p>
+      <p data-lang="en">Topology: buttons wired in a star to the panel; modules linked by the RS485 bus and the 12 V supply; 230 V loads from the outputs; the gateway on the local network for the web page, the API and automation systems.</p>
+    </div>
+
+    <div class="dias">
+      <div class="dia">
+        <h4><span data-lang="pt">Botões → DB-IN8</span><span data-lang="en">Buttons → DB-IN8</span></h4>
+        <svg viewBox="0 0 420 210" role="img" aria-label="Two push buttons in a wall box: each button between its input terminal and the common 0 V terminal of the DB-IN8">
+          <rect class="bx2" x="14" y="30" width="140" height="150" rx="4"/>
+          <rect x="40" y="56" width="34" height="34" rx="3" fill="#1d2a35" stroke="#6b8396"/><text class="t" x="52" y="78">1</text>
+          <rect x="94" y="56" width="34" height="34" rx="3" fill="#1d2a35" stroke="#6b8396"/><text class="t" x="106" y="78">2</text>
+          <path class="w-0" d="M57 90 V 140 H 111 V 90"/>
+          <path class="w-0" d="M84 140 V 150 H 154"/>
+          <path class="w-s" d="M57 56 V 44 H 154"/>
+          <path class="w-s" d="M111 56 V 50 H 154" />
+          <path class="w-s" d="M154 44 H 290"/>
+          <path class="w-s" d="M154 50 C 200 50, 220 82, 290 82"/>
+          <path class="w-0" d="M154 150 C 200 150, 220 152, 290 152"/>
+          <text class="tm" x="168" y="122" transform="rotate(-12 168 122)">3 × 0,22–0,5 mm²</text>
+          <rect class="mod" x="290" y="24" width="116" height="160" rx="3"/>
+          <text class="modt" x="298" y="40">DB-IN8 · J4</text>
+          <circle class="dot" cx="290" cy="44" r="3"/><text class="t" x="300" y="62" fill="#1d2730" style="fill:#1d2730">11 IN1</text>
+          <circle class="dot" cx="290" cy="82" r="3"/><text class="t" x="300" y="98" style="fill:#1d2730">10 IN2</text>
+          <text class="tm" x="300" y="124" style="fill:#5d6b76">… IN3–IN8</text>
+          <circle class="dot" cx="290" cy="152" r="3"/><text class="t" x="300" y="166" style="fill:#1d2730">12 0 V</text>
+        </svg>
+        <p data-lang="pt">Um condutor por botão e um comum (0 V) por caixa. Uma caixa com 4 botões usa 5 condutores: cabo de alarme 6 × 0,22 mm² ou UTP Cat5e (até 7 botões).</p>
+        <p data-lang="en">One wire per button and one common (0 V) per box. A box with 4 buttons uses 5 wires: 6 × 0.22 mm² alarm cable or Cat5e UTP (up to 7 buttons).</p>
+      </div>
+
+      <div class="dia">
+        <h4><span data-lang="pt">Iluminação → DB-OUT8-L</span><span data-lang="en">Lighting → DB-OUT8-L</span></h4>
+        <svg viewBox="0 0 420 210" role="img" aria-label="Lighting: phase through a 10 A circuit breaker to COM 1-4 of the DB-OUT8-L; output 1 to the lamp; lamp neutral directly to the neutral bar">
+          <text class="t" x="10" y="40">L</text><text class="t" x="10" y="186">N</text>
+          <path class="w-l" d="M26 36 H 70"/>
+          <rect class="bx2" x="70" y="22" width="56" height="30" rx="3"/><text class="tm" x="76" y="41">10 A</text>
+          <path class="w-l" d="M126 36 H 170 V 70"/>
+          <rect class="mod" x="150" y="70" width="124" height="80" rx="3"/>
+          <text class="modt" x="158" y="88">DB-OUT8-L</text>
+          <text class="t" x="160" y="108" style="fill:#1d2730">COM 1-4</text>
+          <text class="t" x="232" y="108" style="fill:#1d2730">1</text>
+          <path d="M176 120 L 220 106" stroke="#1d2730" stroke-width="2"/>
+          <circle cx="176" cy="120" r="3" fill="#1d2730"/><circle cx="236" cy="120" r="3" fill="#1d2730"/>
+          <path class="w-l" d="M236 150 V 170 H 330 V 120"/>
+          <circle cx="330" cy="104" r="16" fill="none" stroke="#ff7a00" stroke-width="2"/>
+          <path d="M319 93 L341 115 M341 93 L319 115" stroke="#ff7a00" stroke-width="1.6"/>
+          <path class="w-n" d="M26 182 H 380 V 104 H 346"/>
+          <text class="tm" x="250" y="200">1,5 mm²</text>
+        </svg>
+        <p data-lang="pt">A fase entra pelo comum de cada grupo de 4 saídas (COM 1-4, COM 5-8) e sai para cada circuito. O neutro vai direto do quadro à carga. Proteja cada grupo com um disjuntor de no máximo 10 A.</p>
+        <p data-lang="en">The phase enters at the common of each group of 4 outputs (COM 1-4, COM 5-8) and leaves to each circuit. Neutral goes straight from the panel to the load. Protect each group with a circuit breaker of 10 A at most.</p>
+      </div>
+
+      <div class="dia">
+        <h4><span data-lang="pt">Estore → DB-SHUT4</span><span data-lang="en">Shutter → DB-SHUT4</span></h4>
+        <svg viewBox="0 0 420 210" role="img" aria-label="Shutter: phase through a circuit breaker to L 1-2 of the DB-SHUT4; UP1 and DN1 to the up and down wires of the motor; motor neutral and earth directly from the panel">
+          <text class="t" x="10" y="40">L</text><text class="t" x="10" y="170">N</text><text class="t" x="6" y="196">PE</text>
+          <path class="w-l" d="M26 36 H 70"/>
+          <rect class="bx2" x="70" y="22" width="56" height="30" rx="3"/><text class="tm" x="76" y="41">10 A</text>
+          <path class="w-l" d="M126 36 H 170 V 66"/>
+          <rect class="mod" x="150" y="66" width="130" height="70" rx="3"/>
+          <text class="modt" x="158" y="84">DB-SHUT4</text>
+          <text class="t" x="158" y="104" style="fill:#1d2730">L 1-2</text>
+          <text class="t" x="214" y="104" style="fill:#1d2730">UP1</text>
+          <text class="t" x="248" y="104" style="fill:#1d2730">DN1</text>
+          <path class="w-l" d="M228 136 V 150 H 330 V 116"/>
+          <path class="w-l" d="M262 136 V 144 H 346 V 116" opacity=".75"/>
+          <circle cx="340" cy="96" r="22" fill="none" stroke="#ff7a00" stroke-width="2"/>
+          <text class="t" x="335" y="101">M</text>
+          <text class="tm" x="372" y="78">▲ ▼</text>
+          <path class="w-n" d="M26 166 H 300 V 112 H 324"/>
+          <path class="w-pe" d="M30 192 H 390 V 96 H 362"/>
+        </svg>
+        <p data-lang="pt">Ligue o motor como sempre: fio de subir ao UP, de descer ao DN, neutro e terra diretos. Se rodar ao contrário, troque o sentido na configuração, sem mexer nos fios. Um motor por saída.</p>
+        <p data-lang="en">Wire the motor as usual: up wire to UP, down wire to DN, neutral and earth direct. If it runs the wrong way, swap the direction in the configuration, no rewiring. One motor per output.</p>
+      </div>
+
+      <div class="dia">
+        <h4><span data-lang="pt">Bus e alimentação</span><span data-lang="en">Bus and supply</span></h4>
+        <svg viewBox="0 0 420 210" role="img" aria-label="Bus and supply: the 12 V power supply and the RS485 A and B lines run in a chain from the gateway through every module; the last module has the termination jumper JP2 closed">
+          <rect class="mod" x="10" y="40" width="70" height="84" rx="3"/><text class="modt" x="18" y="58">DB-GW</text>
+          <rect class="mod" x="120" y="40" width="70" height="84" rx="3"/><text class="modt" x="128" y="58">DB-IN8</text>
+          <rect class="mod" x="230" y="40" width="70" height="84" rx="3"/><text class="modt" x="238" y="58">DB-OUT8</text>
+          <rect class="mod" x="340" y="40" width="70" height="84" rx="3"/><text class="modt" x="348" y="58">DB-SHUT4</text>
+          <text class="tm" x="348" y="76" style="fill:#5d6b76">JP2 ●</text>
+          <path class="w-a" d="M45 124 V 150 H 375 V 124"/>
+          <path class="w-a" d="M155 150 V 124 M265 150 V 124"/>
+          <path class="w-b" d="M55 124 V 158 H 385 V 124"/>
+          <path class="w-b" d="M165 158 V 124 M275 158 V 124"/>
+          <path class="w-12" d="M155 40 V 20 H 385 V 40 M265 20 V 40"/>
+          <rect class="bx2" x="10" y="160" width="90" height="34" rx="3"/><text class="tm" x="18" y="181">PSU 12 V</text>
+          <path class="w-12" d="M100 177 H 120 V 20 H 155"/>
+          <text class="ta" x="200" y="146">A</text><text class="t" x="200" y="174">B</text>
+          <text class="tm" x="200" y="14">+12 V / 0 V</text>
+        </svg>
+        <p data-lang="pt">Bus em cadeia (sem derivações em estrela), com par trançado, p. ex. UTP Cat5e. Feche o jumper de terminação (JP2) só no último módulo. Os bornes destacáveis têm duas posições por sinal para entrar e sair.</p>
+        <p data-lang="en">Daisy-chained bus (no star branches) on twisted pair, e.g. Cat5e UTP. Close the termination jumper (JP2) on the last module only. The pluggable terminals have two positions per signal, in and out.</p>
+      </div>
+    </div>
+
+    <div class="table cables">
+      <table>
+        <thead><tr>
+          <th><span data-lang="pt">Ligação</span><span data-lang="en">Connection</span></th>
+          <th><span data-lang="pt">Cabo recomendado</span><span data-lang="en">Recommended cable</span></th>
+          <th><span data-lang="pt">Notas</span><span data-lang="en">Notes</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td><span data-lang="pt">Botões e interruptores</span><span data-lang="en">Buttons and switches</span></td><td class="mono">0,22–0,5 mm² · alarme / UTP</td><td><span data-lang="pt">Muito baixa tensão. Tubo separado dos 230 V, ou cabo isolado para 300/500 V.</span><span data-lang="en">Extra-low voltage. Separate conduit from 230 V, or cable insulated for 300/500 V.</span></td></tr>
+          <tr><td>Bus RS485</td><td class="mono"><span data-lang="pt">par trançado · UTP Cat5e</span><span data-lang="en">twisted pair · Cat5e UTP</span></td><td><span data-lang="pt">Em cadeia; terminação de 120 Ω no último módulo.</span><span data-lang="en">Daisy chain; 120 Ω termination on the last module.</span></td></tr>
+          <tr><td><span data-lang="pt">Alimentação 12 V</span><span data-lang="en">12 V supply</span></td><td class="mono">0,75–1,5 mm²</td><td><span data-lang="pt">Fonte DIN de 12 V DC no quadro, em cadeia pelos módulos.</span><span data-lang="en">12 V DC DIN power supply in the panel, chained through the modules.</span></td></tr>
+          <tr><td><span data-lang="pt">Iluminação e tomadas comandadas</span><span data-lang="en">Lighting and switched sockets</span></td><td class="mono">1,5 / 2,5 mm²</td><td><span data-lang="pt">Conforme o circuito e as regras de instalação; disjuntor ≤ 10 A por grupo.</span><span data-lang="en">As the circuit and wiring rules require; breaker ≤ 10 A per group.</span></td></tr>
+          <tr><td><span data-lang="pt">Motores de estores</span><span data-lang="en">Shutter motors</span></td><td class="mono">4 × 1,5 mm²</td><td><span data-lang="pt">Subir, descer, neutro e terra; um motor por saída.</span><span data-lang="en">Up, down, neutral and earth; one motor per output.</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rules">
+      <div>
+        <h4><span data-lang="pt">Planear</span><span data-lang="en">Planning</span></h4>
+        <p data-lang="pt">Um DB-IN8 por cada 8 botões, um DB-OUT8-L por cada 8 circuitos, um DB-SHUT4 por cada 4 estores e um gateway por instalação. Deixe espaço de reserva no quadro.</p>
+        <p data-lang="en">One DB-IN8 per 8 buttons, one DB-OUT8-L per 8 circuits, one DB-SHUT4 per 4 shutters and one gateway per installation. Leave spare room in the panel.</p>
+      </div>
+      <div>
+        <h4><span data-lang="pt">Botões</span><span data-lang="en">Buttons</span></h4>
+        <p data-lang="pt">Use botões de pressão (retorno por mola): permitem pressão curta, pressão longa e comando de estores com um ou dois botões. Interruptores normais também funcionam.</p>
+        <p data-lang="en">Use push buttons (spring return): they allow short press, long press and one- or two-button shutter control. Ordinary switches work too.</p>
+      </div>
+      <div>
+        <h4><span data-lang="pt">Comissionar</span><span data-lang="en">Commissioning</span></h4>
+        <p data-lang="pt">Ligue os módulos ao bus e carregue em "Comissionar" na página do gateway: cada módulo recebe um endereço. Depois dê-lhes nomes e crie as regras.</p>
+        <p data-lang="en">Connect the modules to the bus and press "Commission" on the gateway page: every module gets an address. Then name them and create the rules.</p>
+      </div>
+      <div>
+        <h4><span data-lang="pt">Segurança</span><span data-lang="en">Safety</span></h4>
+        <p data-lang="pt">A instalação dos 230 V deve ser feita por um eletricista, segundo as regras técnicas em vigor. Corte a alimentação antes de mexer nos bornes de potência.</p>
+        <p data-lang="en">The 230 V installation must be done by an electrician following the applicable wiring rules. Switch off the supply before touching the power terminals.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- API -->
+<section id="api" class="alt">
+  <div class="wrap">
+    <div class="section-tag"><span data-lang="pt">// 07 — API aberta</span><span data-lang="en">// 07 — Open API</span></div>
     <h2 class="section-title"><span data-lang="pt">Ligue a qualquer sistema</span><span data-lang="en">Connect it to any system</span></h2>
     <div class="split">
       <div>
@@ -809,9 +1042,9 @@ curl -X POST http://gateway:8124/api/modules/2/command \
 </section>
 
 <!-- OPEN SOURCE -->
-<section id="aberto" class="alt">
+<section id="aberto">
   <div class="wrap">
-    <div class="section-tag"><span data-lang="pt">// 07 — Código aberto</span><span data-lang="en">// 07 — Open source</span></div>
+    <div class="section-tag"><span data-lang="pt">// 08 — Código aberto</span><span data-lang="en">// 08 — Open source</span></div>
     <h2 class="section-title"><span data-lang="pt">Tudo publicado, tudo seu</span><span data-lang="en">All published, all yours</span></h2>
     <p class="lead" data-lang="pt">Cada parte do sistema tem o seu projeto. Os repositórios vão ser publicados com a primeira série.</p>
     <p class="lead" data-lang="en">Each part of the system has its own project. The repositories will be published with the first batch.</p>
@@ -834,7 +1067,7 @@ curl -X POST http://gateway:8124/api/modules/2/command \
 </section>
 
 <!-- CONTACT -->
-<section>
+<section class="alt">
   <div class="wrap contact">
     <div>
       <h2 class="section-title" style="font-size:clamp(1.8rem,3.6vw,2.8rem)"><span data-lang="pt">Interessado no DomusBus?</span><span data-lang="en">Interested in DomusBus?</span></h2>
